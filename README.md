@@ -1,10 +1,18 @@
 # MySashee7teen ✨
 
-A Spotify Wrapped–style interactive birthday experience for **Sashee's Sweet 17th**.
+A Spotify Wrapped–style interactive birthday experience for **Sashee's Sweet 17th**, built with **Vite + React + Framer Motion**.
 
-## Quick Preview
-Double-click `index.html` in your browser (or open it via a local dev server / GitHub Pages).
+## Run Locally
+```bash
+npm install
+npm run dev
+```
+
+## Build for Production (Vercel / Netlify / GitHub Pages)
+```bash
+npm run build
+```
 
 ## Customization
-- Edit `data.js` to customize all text, numbers, songs, photo captions, and birthday messages.
-- Place photos in `assets/photos/` and audio tracks in `assets/audio/`.
+- Edit `src/data/wrappedData.js` to customize all text, numbers, songs, photo captions, and birthday messages.
+- Place photos in `public/photos/` and audio tracks in `public/audio/`.

@@ -1,72 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sashee's Sweet 17th Wrapped ✨</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body>
-  <!-- Ambient Desktop Background Glow -->
-  <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
-
-  <!-- Main Story Frame -->
-  <main class="stage" role="application" aria-label="Sashee's Sweet 17th Wrapped">
-    <div class="story-shell" id="storyShell">
-      <!-- Confetti Canvas (for Finale & celebrations) -->
-      <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
-
-      <!-- Top Story Progress Bars & Controls -->
-      <header class="story-header">
-        <div class="progress-track" id="progressTrack" role="tablist" aria-label="Story slides"></div>
-        <div class="header-bar">
-          <div class="brand-pill">
-            <span class="brand-dot"></span>
-            <span id="brandLabel">SASHEE'S 17TH WRAPPED</span>
-          </div>
-          <div class="header-actions">
-            <button class="icon-btn" id="pauseBtn" aria-label="Pause story" title="Pause / Play">
-              <span id="pauseIcon">❚❚</span>
-            </button>
-            <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Toggle chimes">
-              <span id="soundIcon">🔇</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <!-- Tap Zones for Mobile/Click Navigation -->
-      <div class="tap-zone tap-prev" id="tapPrev" aria-label="Previous slide"></div>
-      <div class="tap-zone tap-next" id="tapNext" aria-label="Next slide"></div>
-
-      <!-- Slides Container (populated dynamically from data.js) -->
-      <section class="slides-viewport" id="slidesViewport"></section>
-
-      <!-- Desktop Bottom Hint / Controls -->
-      <footer class="story-footer">
-        <button class="nav-pill" id="prevBtn" aria-label="Previous slide">←</button>
-        <span class="slide-counter" id="slideCounter">1 / 7</span>
-        <button class="nav-pill" id="nextBtn" aria-label="Next slide">→</button>
-      </footer>
-    </div>
-  </main>
-
-  <!-- Summary Card Modal -->
-  <div class="modal-backdrop" id="summaryModal" aria-hidden="true">
-    <div class="summary-card" id="summaryCard">
-      <button class="modal-close" id="closeModalBtn" aria-label="Close summary">✕</button>
-      <div class="summary-kicker">MY SASHEE 7TEEN • 2026</div>
-      <h2 class="summary-title">Sashee's<br />Sweet 17th</h2>
-      <div class="summary-grid" id="summaryGrid"></div>
-      <div class="summary-tags" id="summaryTags"></div>
-      <p class="summary-footer-note">Screenshot to keep this card forever 📸</p>
-    </div>
-  </div>
-
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sashee's Sweet 17th Wrapped ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

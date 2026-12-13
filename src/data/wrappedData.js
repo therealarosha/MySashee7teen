@@ -1,25 +1,24 @@
 /**
  * Sashee's Sweet 17th Wrapped — Content & Customization Config
  * ------------------------------------------------------------
- * Swap in real photos (drop them in ./assets/photos/) and update
- * any text, dates, songs, or stats below!
+ * Drop real photos in /public/photos/ and audio in /public/audio/,
+ * then update paths and copy below.
  */
-window.WRAPPED_DATA = {
+export const WRAPPED_DATA = {
   recipientName: "Sashee",
   nickname: "Babybo",
   age: 17,
   year: "2026",
-  subtitle: "SWEET 17TH WRAPPED",
+  brandLabel: "SASHEE'S 17TH WRAPPED",
 
-  // Slide 1: Cover
   cover: {
     badge: "2009 — 2026 EDITION",
     headline: "Sashee's\nSweet 17th\nWrapped",
-    tagline: "17 years of main-character energy, unforgettable memories & endless smiles.",
+    tagline:
+      "17 years of main-character energy, unforgettable memories & endless smiles.",
     cta: "Tap to unwrap"
   },
 
-  // Slide 2: Life in Numbers
   stats: {
     eyebrow: "BY THE NUMBERS",
     headline: "17 years looks\ngood on you.",
@@ -29,11 +28,11 @@ window.WRAPPED_DATA = {
       { value: 149016, suffix: "", label: "Hours of Pure Magic" },
       { value: 100, suffix: "%", label: "Irreplaceable" }
     ],
-    footnote: "And somehow you keep getting even more amazing every single year."
+    footnote:
+      "And somehow you keep getting even more amazing every single year."
   },
 
-  // Slide 3: Top Moments (Photo Polaroids)
-  // Replace `image: null` with `"./assets/photos/moment1.jpg"` when ready!
+  // Replace `image: null` with `"./photos/moment1.jpg"` when ready
   moments: {
     eyebrow: "YOUR CORE MEMORIES",
     headline: "The moments\nwe replay\non loop.",
@@ -62,7 +61,6 @@ window.WRAPPED_DATA = {
     ]
   },
 
-  // Slide 4: Top 5 Things We Love About You (Spotify Top 5 Songs layout)
   topFive: {
     eyebrow: "TOP 5 REASONS",
     headline: "Why everyone\nadores you",
@@ -110,11 +108,11 @@ window.WRAPPED_DATA = {
     ]
   },
 
-  // Slide 5: Sashee's Aura (Spotify Audio Aura)
   aura: {
     eyebrow: "YOUR SWEET 17 AURA",
     headline: "Radiant &\nUnstoppable",
-    description: "Your aura blends warm sunset pink with electric violet — equal parts gentle soul and main-character confidence.",
+    description:
+      "Your aura blends warm sunset pink with electric violet — equal parts gentle soul and main-character confidence.",
     traits: [
       { label: "Main Character Energy", pct: 40, color: "#ff4d8d" },
       { label: "Sweetest Soul", pct: 30, color: "#ffd166" },
@@ -123,19 +121,18 @@ window.WRAPPED_DATA = {
     ]
   },
 
-  // Slide 6: Soundtrack of Sashee
   soundtrack: {
     eyebrow: "ON REPEAT",
     headline: "Your Sweet 17\nAnthem",
     songTitle: "Dancing Queen (Sashee's Version)",
     artist: "Young & Sweet, Only 17",
-    albumImage: null, // e.g. "./assets/photos/cover.jpg"
-    audioSrc: null,   // e.g. "./assets/audio/song.mp3"
+    albumImage: null, // e.g. "./photos/album.jpg"
+    audioSrc: null, // e.g. "./audio/song.mp3"
     playCount: "1,717 plays",
-    quote: "“Every moment with you feels like the best part of a favorite song.”"
+    quote:
+      "“Every moment with you feels like the best part of a favorite song.”"
   },
 
-  // Slide 7: Birthday Letter & Finale
   finale: {
     eyebrow: "HAPPY 17TH BIRTHDAY",
     headline: "To my favorite\nperson, Sashee",
@@ -145,3 +142,13 @@ window.WRAPPED_DATA = {
     summaryTags: ["Sweet 17", "100% Iconic", "Main Character", "Forever Loved"]
   }
 };
+
+export const AMBIENT_THEMES = [
+  "radial-gradient(circle at 30% 25%, #ff4d8d 0%, transparent 45%), radial-gradient(circle at 75% 75%, #ffd166 0%, transparent 50%), #0b0812",
+  "radial-gradient(circle at 75% 20%, #00f5d4 0%, transparent 45%), radial-gradient(circle at 20% 80%, #7209b7 0%, transparent 52%), #0b0812",
+  "radial-gradient(circle at 25% 25%, #ffbe0b 0%, transparent 45%), radial-gradient(circle at 75% 75%, #ff5e78 0%, transparent 52%), #0b0812",
+  "radial-gradient(circle at 80% 20%, #3a86ff 0%, transparent 45%), radial-gradient(circle at 20% 80%, #be185d 0%, transparent 52%), #0b0812",
+  "radial-gradient(circle at 50% 45%, #ff4d8d 0%, transparent 48%), radial-gradient(circle at 20% 80%, #9b5de5 0%, transparent 52%), #0b0812",
+  "radial-gradient(circle at 30% 25%, #1db954 0%, transparent 45%), radial-gradient(circle at 75% 75%, #ff4d8d 0%, transparent 50%), #0b0812",
+  "radial-gradient(circle at 25% 20%, #ffd166 0%, transparent 45%), radial-gradient(circle at 75% 80%, #f43f5e 0%, transparent 52%), #0b0812"
+];
