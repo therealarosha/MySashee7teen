@@ -1,290 +1,569 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { PhotoFrame } from "./PhotoFrame.jsx";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 22 },
+const softRise = (delay = 0) => ({
+  initial: { opacity: 0, y: 18 },
   animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }
+    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }
   }
 });
 
 function AnimatedNumber({ target, suffix = "" }) {
-  const [value, setValue] = useState(0);
+  const [val, setVal] = useState(0);
 
   useEffect(() => {
-    let rafId;
-    const duration = 1100;
+    let raf;
+    const duration = 1250;
     const start = performance.now();
-
     const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(target * eased));
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setVal(Math.round(target * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
     };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [target]);
 
   return (
     <>
-      {value.toLocaleString()}
+      {val.toLocaleString()}
       {suffix}
     </>
   );
 }
 
+function HeartDivider({ delay = 0.2 }) {
+  return (
+    <motion.div className="heart-divider" {...softRise(delay)} aria-hidden="true">
+      <span className="divider-line" />
+      <HeartSvg size={13} />
+      <span className="divider-line" />
+    </motion.div>
+  );
+}
+
+/* 1. Navy Blue & White — Cover Split */
 export function CoverSlide({ data, onStart }) {
+  const c = data.cover;
   return (
-    <div className="slide-inner theme-cover">
-      <div className="cover-num" aria-hidden="true">
-        {data.age}
+    <div className="spread spread-cover">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{c.kicker}</span>
+        </motion.div>
+        <motion.h1 className="display-title display-hero" {...softRise(0.14)}>
+          {c.title}
+        </motion.h1>
+        <motion.p className="handwritten-lead" {...softRise(0.24)}>
+          {c.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.3} />
+        <motion.p className="body-note" {...softRise(0.36)}>
+          {c.note}
+        </motion.p>
+        <motion.button
+          type="button"
+          className="outline-cta"
+          {...softRise(0.46)}
+          whileHover={{ x: 4 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onStart();
+          }}
+        >
+          <span>{c.cta}</span>
+          <ArrowRight size={16} />
+        </motion.button>
       </div>
-      <motion.div className="cover-badge" {...fadeUp(0.05)}>
-        {data.cover.badge}
-      </motion.div>
-      <motion.h1 className="headline headline-xl" {...fadeUp(0.15)}>
-        {data.cover.headline}
-      </motion.h1>
-      <motion.p className="subcopy" {...fadeUp(0.26)}>
-        {data.cover.tagline}
-      </motion.p>
-      <motion.button
-        type="button"
-        className="cta-btn"
-        {...fadeUp(0.38)}
-        whileHover={{ scale: 1.04, y: -2 }}
-        whileTap={{ scale: 0.97 }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onStart();
-        }}
-      >
-        <span>{data.cover.cta}</span>
-        <Sparkles size={16} />
-      </motion.button>
+
+      <div className="spread-visual visual-cover">
+        <span className="watermark-num" aria-hidden="true">
+          17
+        </span>
+        <PhotoFrame
+          src={c.heroPhoto.src}
+          caption={c.heroPhoto.caption}
+          date={c.heroPhoto.date}
+          aspect="tall"
+          tilt={-2.2}
+          delay={0.2}
+          className="cover-hero-photo"
+        />
+        <PhotoFrame
+          src={c.miniPhoto.src}
+          caption={c.miniPhoto.caption}
+          aspect="square"
+          tilt={4}
+          delay={0.38}
+          className="cover-mini-photo"
+        />
+      </div>
     </div>
   );
 }
 
+/* 2. Maroon & Beige — Split Portrait + Handwritten Note */
+export function ChapterOneSlide({ data }) {
+  const s = data.chapterOne;
+  return (
+    <div className="spread spread-reverse">
+      <div className="spread-visual visual-duo">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          date={s.photos[0].date}
+          aspect="portrait"
+          tilt={-3}
+          delay={0.18}
+          className="duo-primary"
+        />
+        <PhotoFrame
+          src={s.photos[1].src}
+          caption={s.photos[1].caption}
+          date={s.photos[1].date}
+          aspect="portrait"
+          tilt={3.2}
+          delay={0.32}
+          className="duo-secondary"
+        />
+      </div>
+
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.24)}>
+          “{s.handwritten}”
+        </motion.p>
+        <HeartDivider delay={0.3} />
+        <motion.p className="body-note" {...softRise(0.36)}>
+          {s.note}
+        </motion.p>
+        <motion.div className="handwritten-sig" {...softRise(0.46)}>
+          {s.signature}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+/* 3. Maroon & White — By The Numbers + 3 Polaroids */
 export function StatsSlide({ data }) {
+  const s = data.stats;
   return (
-    <div className="slide-inner theme-stats">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.stats.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.stats.headline}
-      </motion.h2>
-      <motion.div className="stats-grid" {...fadeUp(0.24)}>
-        {data.stats.items.map((item) => (
-          <div className="stat-card" key={item.label}>
-            <div className="stat-value">
-              <AnimatedNumber target={item.value} suffix={item.suffix} />
+    <div className="spread">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+
+        <motion.div className="stats-minimal-grid" {...softRise(0.32)}>
+          {s.items.map((item) => (
+            <div className="stat-minimal" key={item.label}>
+              <div className="stat-big">
+                <AnimatedNumber target={item.value} suffix={item.suffix} />
+              </div>
+              <div className="stat-sub">{item.label}</div>
             </div>
-            <div className="stat-label">{item.label}</div>
-          </div>
-        ))}
-      </motion.div>
-      <motion.p className="stats-footnote" {...fadeUp(0.36)}>
-        {data.stats.footnote}
-      </motion.p>
+          ))}
+        </motion.div>
+      </div>
+
+      <div className="spread-visual visual-trio-fan">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          aspect="portrait"
+          tilt={-5}
+          delay={0.2}
+          className="fan-left"
+        />
+        <PhotoFrame
+          src={s.photos[1].src}
+          caption={s.photos[1].caption}
+          aspect="portrait"
+          tilt={0.8}
+          delay={0.32}
+          className="fan-center"
+        />
+        <PhotoFrame
+          src={s.photos[2].src}
+          caption={s.photos[2].caption}
+          aspect="portrait"
+          tilt={5.5}
+          delay={0.44}
+          className="fan-right"
+        />
+      </div>
     </div>
   );
 }
 
-export function MomentsSlide({ data }) {
+/* 4. Pink & White — 4-Photo Collage + Handwritten Note */
+export function GallerySlide({ data }) {
+  const s = data.gallery;
   return (
-    <div className="slide-inner theme-moments">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.moments.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.moments.headline}
-      </motion.h2>
-      <div className="moments-stack">
-        {data.moments.cards.map((card, i) => (
-          <motion.div
-            className="moment-card"
-            key={card.date}
-            {...fadeUp(0.22 + i * 0.1)}
-          >
-            <div
-              className="moment-thumb"
-              style={{ background: card.placeholderGradient }}
+    <div className="spread spread-gallery">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.24)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.3} />
+        <motion.p className="body-note" {...softRise(0.36)}>
+          {s.note}
+        </motion.p>
+      </div>
+
+      <div className="spread-visual visual-quad">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={p.date}
+            src={p.src}
+            caption={p.caption}
+            date={p.date}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.2 : 2.2}
+            delay={0.18 + i * 0.09}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* 5. Maroon & Black — 5 Things I Adore + Split Photos */
+export function ReasonsSlide({ data }) {
+  const s = data.reasons;
+  return (
+    <div className="spread spread-reverse">
+      <div className="spread-visual visual-duo">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          aspect="portrait"
+          tilt={-2.5}
+          delay={0.2}
+          className="duo-primary"
+        />
+        <PhotoFrame
+          src={s.photos[1].src}
+          caption={s.photos[1].caption}
+          aspect="portrait"
+          tilt={3}
+          delay={0.34}
+          className="duo-secondary"
+        />
+      </div>
+
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-small" {...softRise(0.2)}>
+          {s.handwritten}
+        </motion.p>
+
+        <ol className="reasons-list">
+          {s.items.map((item, i) => (
+            <motion.li
+              className="reason-item"
+              key={item.num}
+              {...softRise(0.26 + i * 0.07)}
             >
-              {card.image ? (
-                <img src={card.image} alt={card.caption} />
-              ) : (
-                <span>{card.emoji}</span>
-              )}
-            </div>
-            <div>
-              <div className="moment-date">{card.date}</div>
-              <div className="moment-caption">{card.caption}</div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-      <motion.p className="photo-hint" {...fadeUp(0.55)}>
-        Sample photo slots — ready for your real memories 📸
-      </motion.p>
-    </div>
-  );
-}
-
-export function TopFiveSlide({ data }) {
-  return (
-    <div className="slide-inner theme-top5">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.topFive.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.topFive.headline}
-      </motion.h2>
-      <div className="track-list">
-        {data.topFive.tracks.map((track, i) => (
-          <motion.div
-            className="track-row"
-            key={track.rank}
-            {...fadeUp(0.2 + i * 0.08)}
-          >
-            <div className="track-rank">{track.rank}</div>
-            <div className="track-art" style={{ background: track.color }}>
-              {track.icon}
-            </div>
-            <div className="track-info">
-              <div className="track-title">{track.title}</div>
-              <div className="track-sub">{track.subtitle}</div>
-            </div>
-            <div className="track-dur">{track.duration}</div>
-          </motion.div>
-        ))}
+              <span className="reason-num">{item.num}</span>
+              <div>
+                <div className="reason-title">{item.title}</div>
+                <div className="reason-detail">{item.detail}</div>
+              </div>
+              <HeartSvg size={12} outline className="reason-heart" />
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </div>
   );
 }
 
-export function AuraSlide({ data }) {
+/* 6. Olive Green & White — Core Memories Split */
+export function MemoriesSlide({ data }) {
+  const s = data.memories;
   return (
-    <div className="slide-inner theme-aura">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.aura.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.aura.headline}
-      </motion.h2>
-      <motion.div className="aura-orb-wrap" {...fadeUp(0.22)}>
-        <div className="aura-orb" />
-      </motion.div>
-      <motion.p className="subcopy" {...fadeUp(0.3)}>
-        {data.aura.description}
-      </motion.p>
-      <motion.div className="aura-bars" {...fadeUp(0.38)}>
-        {data.aura.traits.map((trait, i) => (
-          <div className="aura-row" key={trait.label}>
-            <div className="aura-row-head">
-              <span>{trait.label}</span>
-              <span>{trait.pct}%</span>
-            </div>
-            <div className="aura-track">
-              <motion.div
-                className="aura-fill"
-                style={{ background: trait.color }}
-                initial={{ width: "0%" }}
-                animate={{ width: `${trait.pct}%` }}
-                transition={{
-                  duration: 0.9,
-                  delay: 0.42 + i * 0.1,
-                  ease: [0.22, 1, 0.36, 1]
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </motion.div>
+    <div className="spread">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.24)}>
+          “{s.handwritten}”
+        </motion.p>
+        <HeartDivider delay={0.3} />
+        <motion.p className="body-note" {...softRise(0.36)}>
+          {s.note}
+        </motion.p>
+      </div>
+
+      <div className="spread-visual visual-staggered-3">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          date={s.photos[0].date}
+          aspect="landscape"
+          tilt={-1.8}
+          delay={0.2}
+          className="stag-top"
+        />
+        <div className="stag-bottom-row">
+          <PhotoFrame
+            src={s.photos[1].src}
+            caption={s.photos[1].caption}
+            date={s.photos[1].date}
+            aspect="square"
+            tilt={-2.5}
+            delay={0.32}
+          />
+          <PhotoFrame
+            src={s.photos[2].src}
+            caption={s.photos[2].caption}
+            date={s.photos[2].date}
+            aspect="square"
+            tilt={2.5}
+            delay={0.42}
+          />
+        </div>
+      </div>
     </div>
   );
 }
 
+/* 7. Dark Brown & Light — Her Essence */
+export function EssenceSlide({ data }) {
+  const s = data.essence;
+  return (
+    <div className="spread spread-reverse">
+      <div className="spread-visual visual-duo">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          aspect="portrait"
+          tilt={-2.2}
+          delay={0.18}
+          className="duo-primary"
+        />
+        <PhotoFrame
+          src={s.photos[1].src}
+          caption={s.photos[1].caption}
+          aspect="portrait"
+          tilt={2.8}
+          delay={0.32}
+          className="duo-secondary"
+        />
+      </div>
+
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+        <motion.p className="body-note" {...softRise(0.28)}>
+          {s.note}
+        </motion.p>
+
+        <div className="essence-bars">
+          {s.traits.map((tr, i) => (
+            <motion.div
+              className="essence-row"
+              key={tr.label}
+              {...softRise(0.34 + i * 0.08)}
+            >
+              <div className="essence-head">
+                <span>{tr.label}</span>
+                <span className="essence-pct">{tr.pct}%</span>
+              </div>
+              <div className="essence-track">
+                <motion.div
+                  className="essence-fill"
+                  initial={{ width: "0%" }}
+                  animate={{ width: `${tr.pct}%` }}
+                  transition={{
+                    duration: 0.95,
+                    delay: 0.4 + i * 0.1,
+                    ease: [0.22, 1, 0.36, 1]
+                  }}
+                />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 8. Dark Brown & White — Soundtrack + Photo Split */
 export function SoundtrackSlide({ data, isPaused }) {
+  const s = data.soundtrack;
   return (
-    <div className="slide-inner theme-soundtrack">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.soundtrack.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.soundtrack.headline}
-      </motion.h2>
-      <motion.div className="vinyl-card" {...fadeUp(0.24)}>
-        <div className={`vinyl-disc ${isPaused ? "paused" : ""}`}>
-          <div className="vinyl-center">
-            {data.soundtrack.albumImage ? (
-              <img src={data.soundtrack.albumImage} alt="Album cover" />
-            ) : (
-              "🎵"
-            )}
+    <div className="spread">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+
+        <motion.div className="vinyl-minimal-card" {...softRise(0.32)}>
+          <div className={`minimal-disc ${isPaused ? "paused" : ""}`}>
+            <div className="minimal-disc-ring" />
+            <div className="minimal-disc-center">
+              <HeartSvg size={16} />
+            </div>
           </div>
-        </div>
-        <div className="song-title">{data.soundtrack.songTitle}</div>
-        <div className="song-artist">{data.soundtrack.artist}</div>
-        <div className="eq-row" aria-hidden="true">
-          <span className="eq-bar" />
-          <span className="eq-bar" />
-          <span className="eq-bar" />
-          <span className="eq-bar" />
-          <span className="eq-bar" />
-        </div>
-        <span className="play-badge">{data.soundtrack.playCount}</span>
-        <p className="song-quote">{data.soundtrack.quote}</p>
-      </motion.div>
+          <div className="vinyl-meta">
+            <div className="vinyl-song">{s.songTitle}</div>
+            <div className="vinyl-artist">{s.artist}</div>
+            <div className="minimal-eq" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.p className="serif-quote" {...softRise(0.42)}>
+          {s.quote}
+        </motion.p>
+      </div>
+
+      <div className="spread-visual visual-duo">
+        <PhotoFrame
+          src={s.albumPhoto.src}
+          caption={s.albumPhoto.caption}
+          aspect="square"
+          tilt={-2.5}
+          delay={0.22}
+          className="duo-primary"
+        />
+        <PhotoFrame
+          src={s.sidePhoto.src}
+          caption={s.sidePhoto.caption}
+          aspect="portrait"
+          tilt={3}
+          delay={0.36}
+          className="duo-secondary"
+        />
+      </div>
     </div>
   );
 }
 
+/* 9. Light Blue & White — Finale Letter + 4-Photo Keepsake Strip */
 export function FinaleSlide({ data, onOpenSummary, onReplay }) {
+  const s = data.finale;
   return (
-    <div className="slide-inner theme-finale">
-      <motion.div className="eyebrow" {...fadeUp(0.05)}>
-        {data.finale.eyebrow}
-      </motion.div>
-      <motion.h2 className="headline" {...fadeUp(0.14)}>
-        {data.finale.headline}
-      </motion.h2>
-      <motion.div className="letter-card" {...fadeUp(0.24)}>
-        <p className="letter-text">{data.finale.message}</p>
-        <div className="letter-sig">{data.finale.signature}</div>
-      </motion.div>
-      <motion.div className="finale-actions" {...fadeUp(0.36)}>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenSummary();
-          }}
-        >
-          <Sparkles size={15} />
-          <span>Summary Card</span>
-        </button>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={(e) => {
-            e.stopPropagation();
-            onReplay();
-          }}
-        >
-          <RotateCcw size={15} />
-          <span>Replay</span>
-        </button>
-      </motion.div>
+    <div className="spread spread-finale">
+      <div className="spread-text finale-letter-col">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note finale-letter-body" {...softRise(0.34)}>
+          {s.letter}
+        </motion.p>
+        <motion.div className="handwritten-sig" {...softRise(0.44)}>
+          {s.signature}
+        </motion.div>
+
+        <motion.div className="finale-btn-row" {...softRise(0.52)}>
+          <button
+            type="button"
+            className="solid-cta"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenSummary();
+            }}
+          >
+            <HeartSvg size={14} />
+            <span>keepsake card</span>
+          </button>
+          <button
+            type="button"
+            className="outline-cta"
+            onClick={(e) => {
+              e.stopPropagation();
+              onReplay();
+            }}
+          >
+            <RotateCcw size={14} />
+            <span>read again</span>
+          </button>
+        </motion.div>
+      </div>
+
+      <div className="spread-visual visual-quad">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={i}
+            src={p.src}
+            caption={p.caption}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.4 : 2.4}
+            delay={0.2 + i * 0.09}
+          />
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { HeartSvg } from "./HeartAtmosphere.jsx";
 
-export function StoryProgress({
+export function TopBar({
   total,
   currentIndex,
   progressPct,
   brandLabel,
+  themeName,
   isPaused,
   isSoundOn,
   onSelectSlide,
@@ -12,8 +14,8 @@ export function StoryProgress({
   onToggleSound
 }) {
   return (
-    <header className="story-header">
-      <div className="progress-track" role="tablist" aria-label="Story slides">
+    <header className="top-bar">
+      <div className="progress-row" role="tablist" aria-label="Chapters">
         {Array.from({ length: total }).map((_, i) => {
           const width =
             i < currentIndex ? 100 : i === currentIndex ? progressPct : 0;
@@ -21,49 +23,52 @@ export function StoryProgress({
             <button
               key={i}
               type="button"
-              className="progress-seg"
+              className={`progress-line ${i === currentIndex ? "is-active" : ""}`}
               role="tab"
               aria-selected={i === currentIndex}
-              aria-label={`Go to slide ${i + 1}`}
+              aria-label={`Page ${i + 1}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectSlide(i);
               }}
             >
-              <span className="progress-fill" style={{ width: `${width}%` }} />
+              <span className="progress-line-fill" style={{ width: `${width}%` }} />
             </button>
           );
         })}
       </div>
 
-      <div className="header-bar">
-        <div className="brand-pill">
-          <span className="brand-dot" />
+      <div className="top-bar-meta">
+        <div className="brand-signature">
+          <HeartSvg size={13} className="brand-heart" />
           <span>{brandLabel}</span>
         </div>
 
-        <div className="header-actions">
+        <div className="top-bar-right">
+          <span className="palette-tag" title="Current two-tone palette">
+            {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {themeName}
+          </span>
           <button
             type="button"
-            className="icon-btn"
+            className="quiet-btn"
             onClick={(e) => {
               e.stopPropagation();
               onTogglePause();
             }}
-            aria-label={isPaused ? "Play story" : "Pause story"}
-            title={isPaused ? "Play" : "Pause"}
+            aria-label={isPaused ? "Auto-play pages" : "Pause auto-play"}
+            title={isPaused ? "Auto-play" : "Pause"}
           >
             {isPaused ? <Play size={14} /> : <Pause size={14} />}
           </button>
           <button
             type="button"
-            className="icon-btn"
+            className="quiet-btn"
             onClick={(e) => {
               e.stopPropagation();
               onToggleSound();
             }}
-            aria-label={isSoundOn ? "Mute sound" : "Enable sound"}
-            title={isSoundOn ? "Mute" : "Enable chimes"}
+            aria-label={isSoundOn ? "Mute chime" : "Enable gentle chime"}
+            title={isSoundOn ? "Mute chime" : "Gentle chime"}
           >
             {isSoundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
           </button>

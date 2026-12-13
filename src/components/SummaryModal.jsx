@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 export function SummaryModal({ isOpen, data, onClose }) {
   return (
@@ -13,64 +14,56 @@ export function SummaryModal({ isOpen, data, onClose }) {
           onClick={onClose}
         >
           <motion.div
-            className="summary-card"
-            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            className="keepsake-modal"
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.95 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              className="modal-close"
+              className="modal-close-btn"
               onClick={onClose}
-              aria-label="Close summary"
+              aria-label="Close keepsake card"
             >
               <X size={16} />
             </button>
 
-            <div className="summary-kicker">
-              MY SASHEE 7TEEN • {data.year}
+            <div className="modal-kicker">
+              <HeartSvg size={12} />
+              <span>keepsake card · sweet {data.age}</span>
+              <HeartSvg size={12} />
             </div>
-            <h2 className="summary-title">
-              {data.recipientName}&apos;s
-              <br />
-              Sweet {data.age}th
+
+            <h2 className="modal-title">
+              Happy 17th, {data.recipientName}
             </h2>
+            <p className="modal-handwritten">
+              “you are so deeply, endlessly loved — today and every single day.”
+            </p>
 
-            <div className="summary-grid">
-              <div className="summary-box">
-                <div className="summary-box-label">Turning</div>
-                <div className="summary-box-val">Sweet {data.age} 🎂</div>
+            <div className="modal-facts">
+              <div className="modal-fact">
+                <span className="modal-fact-label">Celebrating</span>
+                <span className="modal-fact-value">Sweet {data.age} ♡</span>
               </div>
-              <div className="summary-box">
-                <div className="summary-box-label">Top Trait</div>
-                <div className="summary-box-val">
-                  {data.topFive.tracks[0].title}
-                </div>
+              <div className="modal-fact">
+                <span className="modal-fact-label">My Favorite</span>
+                <span className="modal-fact-value">Everything about you</span>
               </div>
-              <div className="summary-box">
-                <div className="summary-box-label">Aura</div>
-                <div className="summary-box-val">Radiant ✨</div>
+              <div className="modal-fact">
+                <span className="modal-fact-label">Our Song</span>
+                <span className="modal-fact-value">{data.soundtrack.songTitle}</span>
               </div>
-              <div className="summary-box">
-                <div className="summary-box-label">Anthem</div>
-                <div className="summary-box-val">
-                  {data.soundtrack.songTitle.split("(")[0].trim()}
-                </div>
+              <div className="modal-fact">
+                <span className="modal-fact-label">Always</span>
+                <span className="modal-fact-value">My {data.nickname} ♡</span>
               </div>
             </div>
 
-            <div className="summary-tags">
-              {data.finale.summaryTags.map((tag) => (
-                <span className="summary-tag" key={tag}>
-                  #{tag.replace(/\s+/g, "")}
-                </span>
-              ))}
-            </div>
-
-            <p className="summary-footer-note">
-              Screenshot to keep this card forever 📸
+            <p className="modal-footnote">
+              save a screenshot of this little card whenever you want a reminder ♡
             </p>
           </motion.div>
         </motion.div>

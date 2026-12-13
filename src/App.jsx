@@ -1,33 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AMBIENT_THEMES, WRAPPED_DATA } from "./data/wrappedData.js";
-import { StoryProgress } from "./components/StoryProgress.jsx";
+import { SLIDE_THEMES, WRAPPED_DATA } from "./data/wrappedData.js";
+import { HeartAtmosphere, HeartSvg } from "./components/HeartAtmosphere.jsx";
+import { TopBar } from "./components/TopBar.jsx";
 import {
-  AuraSlide,
+  ChapterOneSlide,
   CoverSlide,
+  EssenceSlide,
   FinaleSlide,
-  MomentsSlide,
+  GallerySlide,
+  MemoriesSlide,
+  ReasonsSlide,
   SoundtrackSlide,
-  StatsSlide,
-  TopFiveSlide
+  StatsSlide
 } from "./components/Slides.jsx";
 import { SummaryModal } from "./components/SummaryModal.jsx";
 
-const SLIDE_DURATION_MS = 7500;
-const TOTAL_SLIDES = 7;
+const SLIDE_DURATION_MS = 10000;
+const TOTAL_SLIDES = SLIDE_THEMES.length;
 
 export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(true);
+  const [isPaused, setIsPaused] = useState(true); // Unhurried by default so she can read at her own pace
   const [isSoundOn, setIsSoundOn] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [clickHearts, setClickHearts] = useState([]);
 
   const elapsedRef = useRef(0);
   const audioCtxRef = useRef(null);
+  const heartIdRef = useRef(0);
   const touchStartXRef = useRef(0);
+
+  const theme = SLIDE_THEMES[currentIndex];
 
   const playChime = useCallback(
     (slideIdx) => {
@@ -38,7 +44,7 @@ export default function App() {
           audioCtxRef.current = new AudioCtx();
         }
         const ctx = audioCtxRef.current;
-        const notes = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+        const notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 659.25, 523.25];
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
@@ -46,26 +52,37 @@ export default function App() {
           notes[slideIdx % notes.length],
           ctx.currentTime
         );
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.5);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.36);
+        osc.stop(ctx.currentTime + 0.52);
       } catch {
-        // Ignore if audio playback is blocked
+        // Ignore if audio is blocked
       }
     },
     [isSoundOn]
   );
 
-  const fireConfetti = useCallback(() => {
-    confetti({
-      particleCount: 85,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ["#ff4d8d", "#ffd166", "#00bbf9", "#9b5de5", "#ffffff", "#7bf1a8"]
+  const spawnClickHearts = useCallback((clientX, clientY) => {
+    const burst = Array.from({ length: 3 }, (_, i) => {
+      heartIdRef.current += 1;
+      return {
+        id: heartIdRef.current,
+        x: clientX - 8 + (i - 1) * 14,
+        y: clientY - 8,
+        driftX: (Math.random() - 0.5) * 44,
+        size: 12 + Math.floor(Math.random() * 10),
+        rotate: (Math.random() - 0.5) * 28,
+        outline: i === 1
+      };
     });
+    setClickHearts((prev) => [...prev.slice(-18), ...burst]);
+    setTimeout(() => {
+      const ids = new Set(burst.map((b) => b.id));
+      setClickHearts((prev) => prev.filter((h) => !ids.has(h.id)));
+    }, 1350);
   }, []);
 
   const goToSlide = useCallback(
@@ -75,21 +92,15 @@ export default function App() {
       setProgressPct(clamped === TOTAL_SLIDES - 1 ? 100 : 0);
       setCurrentIndex(clamped);
       playChime(clamped);
-      if (clamped === TOTAL_SLIDES - 1) {
-        fireConfetti();
-      }
     },
-    [playChime, fireConfetti]
+    [playChime]
   );
 
   const nextSlide = useCallback(() => {
     if (currentIndex < TOTAL_SLIDES - 1) {
-      if (isPaused && currentIndex === 0) {
-        setIsPaused(false);
-      }
       goToSlide(currentIndex + 1);
     }
-  }, [currentIndex, isPaused, goToSlide]);
+  }, [currentIndex, goToSlide]);
 
   const prevSlide = useCallback(() => {
     if (currentIndex > 0) {
@@ -100,7 +111,7 @@ export default function App() {
     }
   }, [currentIndex, goToSlide]);
 
-  // Auto-advance timer
+  // Gentle auto-play when enabled
   useEffect(() => {
     if (isPaused || currentIndex >= TOTAL_SLIDES - 1) return;
 
@@ -140,42 +151,49 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [nextSlide, prevSlide]);
 
-  const handleStart = () => {
-    setIsPaused(false);
-    goToSlide(1);
+  const themeVars = {
+    "--bg": theme.bg,
+    "--ink": theme.ink,
+    "--muted": theme.muted,
+    "--surface": theme.surface,
+    "--border": theme.border,
+    "--polaroid-bg": theme.polaroidBg,
+    "--polaroid-ink": theme.polaroidInk,
+    "--heart-color": theme.heart
   };
 
-  const handleReplay = () => {
-    setIsPaused(false);
-    goToSlide(0);
-  };
-
-  const handleOpenSummary = () => {
-    setIsPaused(true);
-    setIsSummaryOpen(true);
-    fireConfetti();
-  };
-
-  const renderCurrentSlide = () => {
+  const renderSlide = () => {
     switch (currentIndex) {
       case 0:
-        return <CoverSlide data={WRAPPED_DATA} onStart={handleStart} />;
+        return (
+          <CoverSlide
+            data={WRAPPED_DATA}
+            onStart={() => goToSlide(1)}
+          />
+        );
       case 1:
-        return <StatsSlide data={WRAPPED_DATA} />;
+        return <ChapterOneSlide data={WRAPPED_DATA} />;
       case 2:
-        return <MomentsSlide data={WRAPPED_DATA} />;
+        return <StatsSlide data={WRAPPED_DATA} />;
       case 3:
-        return <TopFiveSlide data={WRAPPED_DATA} />;
+        return <GallerySlide data={WRAPPED_DATA} />;
       case 4:
-        return <AuraSlide data={WRAPPED_DATA} />;
+        return <ReasonsSlide data={WRAPPED_DATA} />;
       case 5:
-        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+        return <MemoriesSlide data={WRAPPED_DATA} />;
       case 6:
+        return <EssenceSlide data={WRAPPED_DATA} />;
+      case 7:
+        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+      case 8:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}
-            onOpenSummary={handleOpenSummary}
-            onReplay={handleReplay}
+            onOpenSummary={() => {
+              setIsPaused(true);
+              setIsSummaryOpen(true);
+            }}
+            onReplay={() => goToSlide(0)}
           />
         );
       default:
@@ -184,98 +202,107 @@ export default function App() {
   };
 
   return (
-    <>
-      <div
-        className="ambient-bg"
-        style={{ background: AMBIENT_THEMES[currentIndex] }}
-        aria-hidden="true"
+    <div
+      className="canvas-root"
+      style={themeVars}
+      onClick={(e) => spawnClickHearts(e.clientX, e.clientY)}
+      onTouchStart={(e) => {
+        touchStartXRef.current = e.changedTouches[0].screenX;
+      }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].screenX - touchStartXRef.current;
+        if (Math.abs(dx) > 48) {
+          if (dx < 0) nextSlide();
+          else prevSlide();
+        }
+      }}
+    >
+      <HeartAtmosphere
+        clickHearts={clickHearts}
+        extraDense={currentIndex === TOTAL_SLIDES - 1}
       />
 
-      <main
-        className="stage"
-        role="application"
-        aria-label="Sashee's Sweet 17th Wrapped"
-      >
-        <div
-          className="story-shell"
-          onTouchStart={(e) => {
-            touchStartXRef.current = e.changedTouches[0].screenX;
-          }}
-          onTouchEnd={(e) => {
-            const dx = e.changedTouches[0].screenX - touchStartXRef.current;
-            if (Math.abs(dx) > 45) {
-              if (dx < 0) nextSlide();
-              else prevSlide();
-            }
-          }}
-        >
-          <StoryProgress
-            total={TOTAL_SLIDES}
-            currentIndex={currentIndex}
-            progressPct={progressPct}
-            brandLabel={WRAPPED_DATA.brandLabel}
-            isPaused={isPaused}
-            isSoundOn={isSoundOn}
-            onSelectSlide={goToSlide}
-            onTogglePause={() => setIsPaused((p) => !p)}
-            onToggleSound={() => setIsSoundOn((s) => !s)}
-          />
+      <TopBar
+        total={TOTAL_SLIDES}
+        currentIndex={currentIndex}
+        progressPct={progressPct}
+        brandLabel={WRAPPED_DATA.brandLabel}
+        themeName={theme.name}
+        isPaused={isPaused}
+        isSoundOn={isSoundOn}
+        onSelectSlide={goToSlide}
+        onTogglePause={() => setIsPaused((p) => !p)}
+        onToggleSound={() => setIsSoundOn((s) => !s)}
+      />
 
-          <div
-            className="tap-zone tap-prev"
-            onClick={prevSlide}
-            aria-label="Previous slide"
-          />
-          <div
-            className="tap-zone tap-next"
-            onClick={nextSlide}
-            aria-label="Next slide"
-          />
-
-          <section className="slides-viewport">
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={currentIndex}
-                className="slide-motion"
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {renderCurrentSlide()}
-              </motion.article>
-            </AnimatePresence>
-          </section>
-
-          <footer className="story-footer">
-            <button
-              type="button"
-              className="nav-pill"
-              onClick={prevSlide}
-              aria-label="Previous slide"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <span className="slide-counter">
-              {currentIndex + 1} / {TOTAL_SLIDES}
-            </span>
-            <button
-              type="button"
-              className="nav-pill"
-              onClick={nextSlide}
-              aria-label="Next slide"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </footer>
-        </div>
+      <main className="main-stage" aria-live="polite">
+        <AnimatePresence mode="wait">
+          <motion.section
+            key={currentIndex}
+            className="slide-container"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {renderSlide()}
+          </motion.section>
+        </AnimatePresence>
       </main>
+
+      <footer className="bottom-bar">
+        <button
+          type="button"
+          className="nav-arrow-btn"
+          disabled={currentIndex === 0}
+          onClick={(e) => {
+            e.stopPropagation();
+            prevSlide();
+          }}
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={18} />
+          <span>previous</span>
+        </button>
+
+        <div className="bottom-hearts-nav" aria-label="Page navigation">
+          {SLIDE_THEMES.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToSlide(i);
+              }}
+              aria-label={`Go to page ${i + 1}: ${t.name}`}
+              title={`${i + 1}. ${t.name}`}
+            >
+              <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="nav-arrow-btn"
+          disabled={currentIndex === TOTAL_SLIDES - 1}
+          onClick={(e) => {
+            e.stopPropagation();
+            nextSlide();
+          }}
+          aria-label="Next page"
+        >
+          <span>next</span>
+          <ChevronRight size={18} />
+        </button>
+      </footer>
 
       <SummaryModal
         isOpen={isSummaryOpen}
         data={WRAPPED_DATA}
         onClose={() => setIsSummaryOpen(false)}
       />
-    </>
+    </div>
   );
 }
