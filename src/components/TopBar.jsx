@@ -1,5 +1,6 @@
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { POEM_STATS } from "../data/poems.js";
 
 export function TopBar({
   total,
@@ -11,7 +12,8 @@ export function TopBar({
   isSoundOn,
   onSelectSlide,
   onTogglePause,
-  onToggleSound
+  onToggleSound,
+  onOpenPoems
 }) {
   return (
     <header className="top-bar">
@@ -48,6 +50,18 @@ export function TopBar({
           <span className="palette-tag" title="Current two-tone palette">
             {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {themeName}
           </span>
+          <button
+            type="button"
+            className="poems-pill-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenPoems(0);
+            }}
+            title="Read all 31 poems written for Sashee"
+          >
+            <BookOpen size={13} />
+            <span>{POEM_STATS.totalPoems} poems</span>
+          </button>
           <button
             type="button"
             className="quiet-btn"

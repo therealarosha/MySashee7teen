@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { POEM_STATS } from "../data/poems.js";
 
 export function SummaryModal({ isOpen, data, onClose }) {
   return (
@@ -49,8 +50,10 @@ export function SummaryModal({ isOpen, data, onClose }) {
                 <span className="modal-fact-value">Sweet {data.age} ♡</span>
               </div>
               <div className="modal-fact">
-                <span className="modal-fact-label">My Favorite</span>
-                <span className="modal-fact-value">Everything about you</span>
+                <span className="modal-fact-label">Poems Written</span>
+                <span className="modal-fact-value">
+                  {POEM_STATS.totalPoems} poems ({POEM_STATS.totalLines} lines)
+                </span>
               </div>
               <div className="modal-fact">
                 <span className="modal-fact-label">Our Song</span>

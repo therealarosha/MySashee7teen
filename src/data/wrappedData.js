@@ -15,6 +15,8 @@
  * Drop all real photos in /public/photos/ and update the `src` fields below.
  */
 
+import { POEM_STATS } from "./poems.js";
+
 export const SLIDE_THEMES = [
   {
     id: "navy-white",
@@ -164,21 +166,21 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Slide 3: Maroon & White — By The Numbers + Polaroids
+  // Slide 3: Maroon & White — By The Numbers (including real Poetry Stats!) + Polaroids
   stats: {
     kicker: "by the numbers",
-    title: "Every single\nmoment counts",
-    handwritten: "and somehow you keep getting even more wonderful ♡",
+    title: "Words & moments\nwritten for you",
+    handwritten: "every single poem, every single line, written with you in my heart ♡",
     items: [
-      { value: 17, suffix: "", label: "beautiful years" },
-      { value: 6209, suffix: "+", label: "days making the world softer" },
-      { value: 149016, suffix: "", label: "hours of pure magic" },
-      { value: 100, suffix: "%", label: "my whole heart" }
+      { value: POEM_STATS.totalPoems, suffix: "", label: "poems written for you" },
+      { value: POEM_STATS.totalLines, suffix: "", label: "lines poured from my heart" },
+      { value: POEM_STATS.totalWords, suffix: "", label: "words just for my angel" },
+      { value: 17, suffix: "", label: "beautiful years of sashee" }
     ],
     photos: [
-      { src: null, caption: "favorite view" },
-      { src: null, caption: "pure sunshine" },
-      { src: null, caption: "my heart" }
+      { src: null, caption: "my muse ♡" },
+      { src: null, caption: "the angel in my life" },
+      { src: null, caption: "my whole heart" }
     ]
   },
 

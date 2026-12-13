@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
+import { POEM_STATS, POEMS } from "../data/poems.js";
 
 const softRise = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -160,7 +161,7 @@ export function ChapterOneSlide({ data }) {
 }
 
 /* 3. Maroon & White — By The Numbers + 3 Polaroids */
-export function StatsSlide({ data }) {
+export function StatsSlide({ data, onOpenPoems }) {
   const s = data.stats;
   return (
     <div className="spread">
@@ -186,6 +187,19 @@ export function StatsSlide({ data }) {
             </div>
           ))}
         </motion.div>
+
+        <motion.button
+          type="button"
+          className="outline-cta"
+          {...softRise(0.42)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenPoems(0);
+          }}
+        >
+          <BookOpen size={15} />
+          <span>read all {POEM_STATS.totalPoems} poems</span>
+        </motion.button>
       </div>
 
       <div className="spread-visual visual-trio-fan">
@@ -314,57 +328,102 @@ export function ReasonsSlide({ data }) {
   );
 }
 
-/* 6. Olive Green & White — Core Memories Split */
-export function MemoriesSlide({ data }) {
-  const s = data.memories;
+/* 6. Olive Green & White — Interactive 31-Poem Keepsake Spread */
+export function MemoriesSlide({ data, onOpenPoems }) {
+  const [previewIdx, setPreviewIdx] = useState(6); // Starts on "The Angel in My Life."
+  const poem = POEMS[previewIdx];
+
   return (
-    <div className="spread">
+    <div className="spread spread-poems">
       <div className="spread-text">
         <motion.div className="kicker" {...softRise(0.06)}>
           <HeartSvg size={11} />
-          <span>{s.kicker}</span>
+          <span>{POEM_STATS.totalPoems} poems written for you</span>
         </motion.div>
         <motion.h2 className="display-title" {...softRise(0.14)}>
-          {s.title}
+          {"Every word\nI wrote\nfor you"}
         </motion.h2>
-        <motion.p className="handwritten-lead" {...softRise(0.24)}>
-          “{s.handwritten}”
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {POEM_STATS.totalLines} lines · {POEM_STATS.totalWords.toLocaleString()} words from my heart ♡
         </motion.p>
-        <HeartDivider delay={0.3} />
-        <motion.p className="body-note" {...softRise(0.36)}>
-          {s.note}
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note" {...softRise(0.34)}>
+          Whenever words weren&apos;t enough out loud, I wrote them down for you. Flip through any poem right here, or open the full keepsake book to read all {POEM_STATS.totalPoems}.
         </motion.p>
+
+        <motion.div className="poem-slide-actions" {...softRise(0.42)}>
+          <button
+            type="button"
+            className="solid-cta"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenPoems(previewIdx);
+            }}
+          >
+            <BookOpen size={15} />
+            <span>open full poetry book</span>
+          </button>
+        </motion.div>
+
+        <motion.div className="poem-mini-photo-row" {...softRise(0.48)}>
+          <PhotoFrame
+            src={data.memories.photos[0].src}
+            caption={data.memories.photos[0].caption}
+            aspect="landscape"
+            tilt={-1.5}
+            delay={0.48}
+            className="poem-accent-photo"
+          />
+        </motion.div>
       </div>
 
-      <div className="spread-visual visual-staggered-3">
-        <PhotoFrame
-          src={s.photos[0].src}
-          caption={s.photos[0].caption}
-          date={s.photos[0].date}
-          aspect="landscape"
-          tilt={-1.8}
-          delay={0.2}
-          className="stag-top"
-        />
-        <div className="stag-bottom-row">
-          <PhotoFrame
-            src={s.photos[1].src}
-            caption={s.photos[1].caption}
-            date={s.photos[1].date}
-            aspect="square"
-            tilt={-2.5}
-            delay={0.32}
-          />
-          <PhotoFrame
-            src={s.photos[2].src}
-            caption={s.photos[2].caption}
-            date={s.photos[2].date}
-            aspect="square"
-            tilt={2.5}
-            delay={0.42}
-          />
+      <motion.div
+        className="poem-preview-card"
+        {...softRise(0.24)}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="poem-preview-header">
+          <span className="poem-preview-count">
+            poem {String(previewIdx + 1).padStart(2, "0")} / {POEMS.length}
+          </span>
+          <div className="poem-preview-controls">
+            <button
+              type="button"
+              className="quiet-btn"
+              onClick={() =>
+                setPreviewIdx((i) => (i - 1 + POEMS.length) % POEMS.length)
+              }
+              aria-label="Previous poem"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              className="quiet-btn"
+              onClick={() => setPreviewIdx((i) => (i + 1) % POEMS.length)}
+              aria-label="Next poem"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
-      </div>
+
+        <h3 className="poem-preview-title">{poem.title}</h3>
+        <div className="poem-preview-scroll">
+          <p className="poem-preview-body">{poem.body}</p>
+        </div>
+
+        <div className="poem-preview-footer">
+          <span className="poem-preview-hint">scroll to read · or click to open all 31</span>
+          <button
+            type="button"
+            className="poem-expand-link"
+            onClick={() => onOpenPoems(previewIdx)}
+          >
+            read full screen ♡
+          </button>
+        </div>
+      </motion.div>
     </div>
   );
 }

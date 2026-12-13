@@ -16,6 +16,7 @@ import {
   StatsSlide
 } from "./components/Slides.jsx";
 import { SummaryModal } from "./components/SummaryModal.jsx";
+import { PoemBookModal } from "./components/PoemBookModal.jsx";
 
 const SLIDE_DURATION_MS = 10000;
 const TOTAL_SLIDES = SLIDE_THEMES.length;
@@ -26,7 +27,15 @@ export default function App() {
   const [isSoundOn, setIsSoundOn] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [isPoemBookOpen, setIsPoemBookOpen] = useState(false);
+  const [activePoemIndex, setActivePoemIndex] = useState(0);
   const [clickHearts, setClickHearts] = useState([]);
+
+  const openPoemBook = useCallback((idx = 0) => {
+    setIsPaused(true);
+    setActivePoemIndex(idx);
+    setIsPoemBookOpen(true);
+  }, []);
 
   const elapsedRef = useRef(0);
   const audioCtxRef = useRef(null);
@@ -145,7 +154,10 @@ export default function App() {
         e.preventDefault();
         setIsPaused((p) => !p);
       }
-      if (e.key === "Escape") setIsSummaryOpen(false);
+      if (e.key === "Escape") {
+        setIsSummaryOpen(false);
+        setIsPoemBookOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -174,13 +186,13 @@ export default function App() {
       case 1:
         return <ChapterOneSlide data={WRAPPED_DATA} />;
       case 2:
-        return <StatsSlide data={WRAPPED_DATA} />;
+        return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 3:
         return <GallerySlide data={WRAPPED_DATA} />;
       case 4:
         return <ReasonsSlide data={WRAPPED_DATA} />;
       case 5:
-        return <MemoriesSlide data={WRAPPED_DATA} />;
+        return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 6:
         return <EssenceSlide data={WRAPPED_DATA} />;
       case 7:
@@ -233,6 +245,7 @@ export default function App() {
         onSelectSlide={goToSlide}
         onTogglePause={() => setIsPaused((p) => !p)}
         onToggleSound={() => setIsSoundOn((s) => !s)}
+        onOpenPoems={openPoemBook}
       />
 
       <main className="main-stage" aria-live="polite">
@@ -302,6 +315,13 @@ export default function App() {
         isOpen={isSummaryOpen}
         data={WRAPPED_DATA}
         onClose={() => setIsSummaryOpen(false)}
+      />
+
+      <PoemBookModal
+        isOpen={isPoemBookOpen}
+        activePoemIndex={activePoemIndex}
+        onSelectPoem={setActivePoemIndex}
+        onClose={() => setIsPoemBookOpen(false)}
       />
     </div>
   );

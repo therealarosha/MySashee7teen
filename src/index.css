@@ -183,6 +183,30 @@ body,
   transform: scale(1.06);
 }
 
+.poems-pill-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.poems-pill-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
 /* Main Full-Screen Stage */
 .main-stage {
   position: relative;
@@ -896,6 +920,274 @@ body,
   font-family: var(--font-hand);
   font-size: 20px;
   color: var(--muted);
+}
+
+/* Slide 6: Interactive Poetry Preview Spread */
+.spread-poems {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+}
+
+.poem-slide-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.poem-mini-photo-row {
+  margin-top: 22px;
+  width: 240px;
+}
+
+.poem-accent-photo {
+  width: 100%;
+}
+
+.poem-preview-card {
+  width: 100%;
+  height: min(560px, 68vh);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 26px 32px 22px;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(8px);
+}
+
+.poem-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.poem-preview-count {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.poem-preview-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.poem-preview-title {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.poem-preview-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.poem-preview-body {
+  white-space: pre-line;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.7;
+  color: var(--ink);
+  opacity: 0.92;
+  user-select: text;
+}
+
+.poem-preview-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.poem-preview-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.poem-expand-link {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 21px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Full-Screen 31-Poem Keepsake Book Modal */
+.poem-modal-backdrop {
+  padding: 28px;
+}
+
+.poem-book-shell {
+  position: relative;
+  width: min(1080px, 100%);
+  height: min(760px, 88vh);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.42);
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.poem-index-col {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.poem-index-head {
+  padding: 26px 24px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.poem-book-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.poem-book-stats {
+  margin-top: 4px;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.poem-index-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.poem-index-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.poem-index-item:hover {
+  background: var(--surface);
+  opacity: 1;
+}
+
+.poem-index-item.active {
+  background: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+
+.poem-index-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  opacity: 0.75;
+}
+
+.poem-index-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poem-reader-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 36px 48px 24px;
+}
+
+.poem-reader-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.poem-page-num {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.poem-page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.2vw, 44px);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.poem-page-body {
+  white-space: pre-line;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.78;
+  color: var(--ink);
+  padding-bottom: 24px;
+  user-select: text;
+}
+
+.poem-reader-footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.poem-reader-hint {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 820px) {
+  .poem-book-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 210px 1fr;
+    height: 92vh;
+  }
+  .poem-index-col {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .poem-reader-col {
+    padding: 22px 20px 16px;
+  }
 }
 
 /* Keyframes */
