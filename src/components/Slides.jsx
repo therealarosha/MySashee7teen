@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowRight, Award, BookOpen, ChevronLeft, ChevronRight, Mail, RotateCcw, Sparkles, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
@@ -259,7 +259,172 @@ export function ChapterOneSlide({ data }) {
   );
 }
 
-/* 3. Maroon & White — By The Numbers + 3 Polaroids */
+/* 3. Maroon & White — Russian Christmas All-Star Dancing Competition Champion */
+export function DancingTributeSlide({ data }) {
+  const s = data.dancing;
+  return (
+    <div className="spread spread-tribute">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <Sparkles size={12} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note" {...softRise(0.34)}>
+          {s.note}
+        </motion.p>
+        <motion.div className="tribute-badge-pill" {...softRise(0.44)}>
+          <Award size={15} />
+          <span>{s.highlightStat}</span>
+        </motion.div>
+      </div>
+
+      <div className="spread-visual visual-dance-5">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          date={s.photos[0].date}
+          aspect="portrait"
+          tilt={-2}
+          delay={0.18}
+          className="dance-hero"
+        />
+        <div className="dance-grid-4">
+          {s.photos.slice(1).map((p, i) => (
+            <PhotoFrame
+              key={p.date}
+              src={p.src}
+              caption={p.caption}
+              date={p.date}
+              aspect="square"
+              tilt={i % 2 === 0 ? -2.2 : 2.2}
+              delay={0.26 + i * 0.08}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 4. Light Blue & White — Head Prefect of the School (364 Days of Resilience + 6 Photos + Arosha's Full Letter) */
+export function HeadPrefectSlide({ data }) {
+  const s = data.headPrefect;
+  const [letterOpen, setLetterOpen] = useState(false);
+
+  return (
+    <>
+      <div className="spread spread-hp">
+        <div className="spread-text">
+          <motion.div className="kicker" {...softRise(0.06)}>
+            <Award size={12} />
+            <span>{s.kicker}</span>
+          </motion.div>
+          <motion.h2 className="display-title" {...softRise(0.14)}>
+            {s.title}
+          </motion.h2>
+          <motion.p className="handwritten-lead" {...softRise(0.22)}>
+            “{s.handwritten}”
+          </motion.p>
+          <HeartDivider delay={0.28} />
+          <motion.p className="body-note" {...softRise(0.34)}>
+            {s.excerpt}
+          </motion.p>
+
+          <motion.button
+            type="button"
+            className="solid-cta"
+            {...softRise(0.44)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLetterOpen(true);
+            }}
+          >
+            <Mail size={15} />
+            <span>read Arosha&apos;s HP day message ♡</span>
+          </motion.button>
+        </div>
+
+        <div className="spread-visual visual-hp-6">
+          {s.photos.map((p, i) => (
+            <PhotoFrame
+              key={p.date}
+              src={p.src}
+              caption={p.caption}
+              date={p.date}
+              aspect="square"
+              tilt={i % 2 === 0 ? -1.8 : 1.8}
+              delay={0.16 + i * 0.07}
+              className="hp-photo-tile"
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Full Heartfelt HP Day Letter Modal */}
+      <AnimatePresence>
+        {letterOpen && (
+          <motion.div
+            className="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLetterOpen(false);
+            }}
+          >
+            <motion.div
+              className="hp-letter-modal"
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setLetterOpen(false)}
+                aria-label="Close letter"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="kicker" style={{ marginBottom: 8 }}>
+                <HeartSvg size={11} />
+                <span>the morning you stepped out as head prefect</span>
+              </div>
+              <h3 className="hp-letter-title">For My Resilient Head Prefect ♡</h3>
+              <div className="heart-divider" style={{ margin: "14px 0 18px" }}>
+                <span className="divider-line" />
+                <HeartSvg size={12} />
+                <span className="divider-line" />
+              </div>
+
+              <div className="hp-letter-scroll">
+                <p className="hp-letter-body">{s.fullLetter}</p>
+                <div className="hp-letter-hearts-row" aria-hidden="true">
+                  {Array.from({ length: 18 }, (_, i) => (
+                    <HeartSvg key={i} size={13} />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+/* 8. Dark Brown & Light — By The Numbers + 3 Polaroids */
 export function StatsSlide({ data, onOpenPoems }) {
   const s = data.stats;
   return (

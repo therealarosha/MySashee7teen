@@ -1837,6 +1837,444 @@ body,
   color: var(--ink);
 }
 
+/* Custom Pulsing Heart Cursor (Desktop fine pointers) */
+@media (pointer: fine) {
+  .canvas-root,
+  .canvas-root * {
+    cursor: none !important;
+  }
+}
+
+.custom-heart-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  color: var(--ink);
+  margin-left: -9px;
+  margin-top: -9px;
+  transition: color 0.6s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
+}
+
+.cursor-heart-pulse {
+  display: inline-flex;
+  animation: cursorBeat 1.25s ease-in-out infinite;
+}
+
+.custom-heart-cursor.is-hovering .cursor-heart-pulse {
+  animation: cursorBeatFast 0.7s ease-in-out infinite;
+}
+
+@keyframes cursorBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+@keyframes cursorBeatFast {
+  0%, 100% { transform: scale(1.1); }
+  50% { transform: scale(1.38); }
+}
+
+/* Subtle Ambient Looping Background Photo Strips (never covers solid 2-tone bg) */
+.ambient-photo-flow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.14;
+}
+
+.photo-flow-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+.strip-top {
+  top: 56px;
+}
+
+.strip-bottom {
+  bottom: 58px;
+}
+
+.photo-flow-track {
+  display: flex;
+  gap: 26px;
+  width: max-content;
+}
+
+.track-left {
+  animation: flowLeft 56s linear infinite;
+}
+
+.track-right {
+  animation: flowRight 62s linear infinite;
+}
+
+.flow-tile {
+  width: 96px;
+  height: 70px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.flow-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.05);
+}
+
+.flow-tile-ghost {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0.65;
+}
+
+@keyframes flowLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes flowRight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* 15-Question Secret Heart Lock Screen */
+.lock-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background-color: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.lock-card {
+  width: min(640px, 100%);
+  padding: 44px 48px 34px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.lock-icon-ring {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.lock-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lock-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.6vw, 48px);
+  font-weight: 500;
+  margin: 10px 0 18px;
+}
+
+.lock-progress-dots {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lock-dot {
+  width: 18px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--border);
+  transition: background-color 0.3s ease, width 0.3s ease;
+}
+
+.lock-dot.done {
+  background: var(--ink);
+}
+
+.lock-dot.current {
+  width: 28px;
+  background: var(--ink);
+}
+
+.lock-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lock-question {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.3;
+}
+
+.lock-input {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 24px;
+  outline: none;
+  text-align: center;
+  user-select: text;
+}
+
+.lock-input::placeholder {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+.lock-input:focus {
+  border-color: var(--ink);
+}
+
+.lock-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.lock-reaction {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.lock-submit-btn {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.lock-submit-btn:disabled {
+  opacity: 0.35;
+}
+
+.lock-preview-skip {
+  margin-top: 26px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lock-preview-skip:hover {
+  opacity: 0.95;
+}
+
+/* Secret Arosha Answers Vault Modal */
+.answers-modal {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 82vh;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 34px 36px 26px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.38);
+}
+
+.answers-modal-title {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.answers-empty {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.answers-scroll-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.answer-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.answer-q {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.answer-a {
+  font-family: var(--font-hand);
+  font-size: 23px;
+  color: var(--ink);
+  user-select: text;
+}
+
+.answers-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.answers-actions .solid-cta,
+.answers-actions .outline-cta {
+  margin-top: 0;
+}
+
+/* Universe 3: Russian Christmas All-Star Dance Tribute (5 Photo Slots) */
+.tribute-badge-pill {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.visual-dance-5 {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+}
+
+.dance-hero {
+  width: 100%;
+}
+
+.dance-grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Universe 4: Light Blue & White Head Prefect Tribute (6 Photo Slots + Letter Modal) */
+.spread-hp {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.2fr);
+}
+
+.visual-hp-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.hp-photo-tile {
+  padding: 8px 8px 10px;
+}
+
+.hp-photo-tile .photo-caption-text {
+  font-size: 16px;
+}
+
+.hp-letter-modal {
+  position: relative;
+  width: min(740px, 100%);
+  max-height: 84vh;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 38px 44px 30px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.36);
+}
+
+.hp-letter-title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+}
+
+.hp-letter-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.hp-letter-body {
+  white-space: pre-line;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.78;
+  color: var(--ink);
+  user-select: text;
+}
+
+.hp-letter-hearts-row {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--ink);
+  opacity: 0.78;
+}
+
 /* Keyframes */
 @keyframes gentleBeat {
   0%, 100% { transform: scale(1); }

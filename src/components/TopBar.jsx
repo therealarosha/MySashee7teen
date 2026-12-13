@@ -13,7 +13,8 @@ export function TopBar({
   onSelectSlide,
   onTogglePause,
   onToggleSound,
-  onOpenPoems
+  onOpenPoems,
+  onOpenAnswersVault
 }) {
   return (
     <header className="top-bar">
@@ -41,7 +42,14 @@ export function TopBar({
       </div>
 
       <div className="top-bar-meta">
-        <div className="brand-signature">
+        <div
+          className="brand-signature"
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            onOpenAnswersVault?.();
+          }}
+          title="for sashee ♡"
+        >
           <HeartSvg size={13} className="brand-heart" />
           <span>{brandLabel}</span>
         </div>

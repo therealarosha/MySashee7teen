@@ -133,15 +133,43 @@ export const SLIDE_THEMES = [
   { ...BASE_PALETTES.navyWhite, id: "u1-navy-white" },
   { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },
   { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },
-  { ...BASE_PALETTES.pinkWhite, id: "u4-pink-white" },
-  { ...BASE_PALETTES.maroonBlack, id: "u5-maroon-black" },
-  { ...BASE_PALETTES.oliveWhite, id: "u6-olive-white" },
-  { ...BASE_PALETTES.brownLight, id: "u7-brown-light" },
-  { ...BASE_PALETTES.brownWhite, id: "u8-brown-white" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u9-lightblue-white" },
-  { ...BASE_PALETTES.navyWhite, id: "u10-navy-white" },
-  { ...BASE_PALETTES.maroonBeige, id: "u11-maroon-beige" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u12-lightblue-white" }
+  { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // Head Prefect Tribute (Light Blue & White)
+  { ...BASE_PALETTES.pinkWhite, id: "u5-pink-white" },
+  { ...BASE_PALETTES.maroonBlack, id: "u6-maroon-black" },
+  { ...BASE_PALETTES.oliveWhite, id: "u7-olive-white" },
+  { ...BASE_PALETTES.brownLight, id: "u8-brown-light" },
+  { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u10-lightblue-white" },
+  { ...BASE_PALETTES.navyWhite, id: "u11-navy-white" },
+  { ...BASE_PALETTES.maroonBeige, id: "u12-maroon-beige" },
+  { ...BASE_PALETTES.oliveWhite, id: "u13-olive-white" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u14-lightblue-white" }
+];
+
+// Optional: paste a free Formspree / Web3Forms / Discord webhook URL here
+// so Sashee's 15 lock answers are sent directly to you automatically!
+export const ANSWERS_WEBHOOK_URL = null;
+
+// Drop background-looping photo paths here later (e.g. "./photos/bg1.jpg")
+export const BACKGROUND_FLOW_PHOTOS = [];
+
+// 15 Secret Lock Questions (any answer she types unlocks — all answers are saved for Arosha!)
+export const LOCK_QUESTIONS = [
+  "What is the first memory of us that pops into your head?",
+  "What nickname of ours makes you smile the most?",
+  "What was your favorite moment we shared this year?",
+  "If we could jump to any place right now, where would we go?",
+  "What song instantly reminds you of us?",
+  "What is one tiny thing I do that always makes you laugh?",
+  "What color combo makes you feel the most like yourself?",
+  "What was the hardest moment this year that you're proudest of overcoming?",
+  "What is your favorite late-night call memory with me?",
+  "If you could relive one day from this year, which day would it be?",
+  "What is one wish you're secretly making for Sweet 17?",
+  "What's the sweetest thing you remember me telling you?",
+  "How did it feel winning the Russian Christmas All-Star dancing competition?",
+  "What's one word you'd use to describe your 364 days as Head Prefect?",
+  "And finally… who is always in your corner, from universe to universe?"
 ];
 
 export const WRAPPED_DATA = {
@@ -182,7 +210,44 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Universe 3: Maroon & White — Poetry Stats + Polaroids
+  // Universe 3: Maroon & White — How The Year Began: Russian Christmas All-Star Dance Champion
+  dancing: {
+    kicker: "how your year began · champion",
+    title: "Russian Christmas\nAll-Star\nDance Winner",
+    handwritten: "you didn't just start the year — you owned the whole stage ♡",
+    note: "Before anything else this year, you stepped onto that stage with your team, poured your heart into every single step, and won the Russian Christmas All-Star Dancing Competition. Watching you dance — with that grace, fire, and effortless rhythm — is pure magic.",
+    highlightStat: "1st Place · All-Star Champion",
+    photos: [
+      { src: null, caption: "stage spotlight ♡", date: "champion" },
+      { src: null, caption: "with the winning team", date: "all-star" },
+      { src: null, caption: "pure grace in motion", date: "dance 01" },
+      { src: null, caption: "unmatched energy", date: "dance 02" },
+      { src: null, caption: "proud of my dancer", date: "dance 03" }
+    ]
+  },
+
+  // Universe 4: Light Blue & White — Head Prefect Tribute (364 Days of Resilience)
+  headPrefect: {
+    kicker: "364 days · head prefect",
+    title: "The Most Resilient\nHead Prefect",
+    handwritten: "u are the world today, and we are just ants in it ♡",
+    excerpt:
+      "What you did for 364 days is something no one in our school has done or could do in the near future. You had the toughest battle out of any HP — and you persisted with grace, strength, maturity, and humility, turning your year into a resounding success.",
+    fullLetter: `my beloved sasheee u step out from ur role of HP this morning in a just hrs time and i want to say this while u are the of my alma matar, U ARE AMONG THE MOST RESPECTED HPs OF OUR SCHOOL IN MY VIEW POINT AND MANY OTHERS, yes u had haters but u proved them wrong, yes you had low points in your journey but you proved who U ARE, u had ppl saying various thing but U my beloved sashee U PERSISTED, i will tell u this no other HP would bared up wht happened u happened to them, trust me when i say it even methuja would be pissed at sir if sir treated him the way he treated u and would be going off and off, so wht u did for 364 days is something no one in our school have done or could be able to do in the near future, U had ppl against u in ur batch, all HPs do but u had the toughest battle out of any of them and sashee trust when u leave today as HP, U will be known as the most resilient HPs tht our school have seen, thts a guarantee. I honestly dont know how u pulled it off with all those ppl who were in ur batch honestly but u did and u made UR YEAR A RESOUNDING SUCSSES and i dont say it because i am ur man, i am saying it because i am the if not the most loyal student this school will ever get, i will say some bullshit in front of u all but even i defended U batch whenever i could, Sasheee i am so proud of my babygirl, my darling and my sashee. U are the most strongest most matured most humble girl i have ever met and will meet trust me. you had you parents love through out the path and the love of a total strange turned important, U are ur parents world, U are my world and in those both worlds and the real one, U ON TOP OF THEM. I love u a million time, a billion, a trillion thts wht normal ppl say but i love u until the sun rise from the west and set from east, until a sunflower blooms at 12am and until the moon could shine on its own. This is not much when compared ur J1s' and J2s' emotions couldnt be the same in anyway. but i need you to know tht i was with u through this and i am with u and i will be with u for the rest of my life standing by ur side support u and being there for u. U ARE THE WORLD TODAY, and we are just ants in it.
+
+from ur lovely,
+Arosha ♥️`,
+    photos: [
+      { src: null, caption: "our head prefect ♡", date: "day 01" },
+      { src: null, caption: "leading with grace", date: "resilience" },
+      { src: null, caption: "standing tall", date: "strength" },
+      { src: null, caption: "respected by all", date: "364 days" },
+      { src: null, caption: "my proudest moment", date: "hp legacy" },
+      { src: null, caption: "on top of the world", date: "forever ♡" }
+    ]
+  },
+
+  // Universe 8: Dark Brown & Light — Poetry Stats + Polaroids
   stats: {
     kicker: "words written for you",
     title: "Every poem\npoured from\nmy heart",

@@ -1,16 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { SLIDE_THEMES, WRAPPED_DATA } from "./data/wrappedData.js";
+import {
+  ANSWERS_WEBHOOK_URL,
+  BACKGROUND_FLOW_PHOTOS,
+  LOCK_QUESTIONS,
+  SLIDE_THEMES,
+  WRAPPED_DATA
+} from "./data/wrappedData.js";
 import { HeartAtmosphere, HeartSvg } from "./components/HeartAtmosphere.jsx";
+import { HeartCursor } from "./components/HeartCursor.jsx";
+import { AmbientPhotoFlow } from "./components/AmbientPhotoFlow.jsx";
+import {
+  AnswersViewerModal,
+  loadSavedAnswers,
+  SecretLockScreen
+} from "./components/SecretLockScreen.jsx";
 import { TopBar } from "./components/TopBar.jsx";
 import {
   ChapterOneSlide,
   CoverSlide,
+  DancingTributeSlide,
   DreamNightSlide,
   EssenceSlide,
   FinaleSlide,
   GallerySlide,
+  HeadPrefectSlide,
   InfiniteLoveSlide,
   MemoriesSlide,
   PromisesSlide,
@@ -36,6 +51,15 @@ export default function App() {
   const [isSoundOn, setIsSoundOn] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLocked, setIsLocked] = useState(true);
+  const [savedAnswers, setSavedAnswers] = useState(() => loadSavedAnswers());
+  const [isAnswersVaultOpen, setIsAnswersVaultOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("answers") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [jumpState, setJumpState] = useState(null);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isPoemBookOpen, setIsPoemBookOpen] = useState(false);
@@ -188,9 +212,16 @@ export default function App() {
     return () => cancelAnimationFrame(rafId);
   }, [isPaused, currentIndex, goToSlide]);
 
-  // Keyboard navigation
+  // Keyboard navigation + Ctrl+Shift+A secret shortcut for Arosha's Answers Vault
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        setSavedAnswers(loadSavedAnswers());
+        setIsAnswersVaultOpen((v) => !v);
+        return;
+      }
+      if (isLocked) return;
       if (e.key === "ArrowRight") nextSlide();
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === " ") {
@@ -200,11 +231,12 @@ export default function App() {
       if (e.key === "Escape") {
         setIsSummaryOpen(false);
         setIsPoemBookOpen(false);
+        setIsAnswersVaultOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [nextSlide, prevSlide]);
+  }, [isLocked, nextSlide, prevSlide]);
 
   const themeVars = {
     "--bg": theme.bg,
@@ -224,24 +256,28 @@ export default function App() {
       case 1:
         return <ChapterOneSlide data={WRAPPED_DATA} />;
       case 2:
-        return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
+        return <DancingTributeSlide data={WRAPPED_DATA} />;
       case 3:
-        return <UsStatsSlide data={WRAPPED_DATA} />;
+        return <HeadPrefectSlide data={WRAPPED_DATA} />;
       case 4:
-        return <InfiniteLoveSlide data={WRAPPED_DATA} />;
+        return <UsStatsSlide data={WRAPPED_DATA} />;
       case 5:
-        return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
+        return <InfiniteLoveSlide data={WRAPPED_DATA} />;
       case 6:
-        return <GallerySlide data={WRAPPED_DATA} />;
+        return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 7:
-        return <EssenceSlide data={WRAPPED_DATA} />;
+        return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 8:
-        return <PromisesSlide data={WRAPPED_DATA} />;
+        return <EssenceSlide data={WRAPPED_DATA} />;
       case 9:
-        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+        return <GallerySlide data={WRAPPED_DATA} />;
       case 10:
-        return <DreamNightSlide data={WRAPPED_DATA} />;
+        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
       case 11:
+        return <DreamNightSlide data={WRAPPED_DATA} />;
+      case 12:
+        return <PromisesSlide data={WRAPPED_DATA} />;
+      case 13:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}
@@ -273,9 +309,27 @@ export default function App() {
         }
       }}
     >
+      <HeartCursor />
+
       {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
 
+      <AnimatePresence>
+        {!isLoading && isLocked && (
+          <SecretLockScreen
+            questions={LOCK_QUESTIONS}
+            webhookUrl={ANSWERS_WEBHOOK_URL}
+            onUnlock={(answers) => {
+              setSavedAnswers(answers);
+              setIsLocked(false);
+            }}
+            onSkipPreview={() => setIsLocked(false)}
+          />
+        )}
+      </AnimatePresence>
+
       <UniverseTransition jumpState={jumpState} />
+
+      <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />
 
       <HeartAtmosphere
         clickHearts={clickHearts}
@@ -294,6 +348,10 @@ export default function App() {
         onTogglePause={() => setIsPaused((p) => !p)}
         onToggleSound={() => setIsSoundOn((s) => !s)}
         onOpenPoems={openPoemBook}
+        onOpenAnswersVault={() => {
+          setSavedAnswers(loadSavedAnswers());
+          setIsAnswersVaultOpen(true);
+        }}
       />
 
       <main className="main-stage" aria-live="polite">
@@ -375,6 +433,12 @@ export default function App() {
         activePoemIndex={activePoemIndex}
         onSelectPoem={setActivePoemIndex}
         onClose={() => setIsPoemBookOpen(false)}
+      />
+
+      <AnswersViewerModal
+        isOpen={isAnswersVaultOpen}
+        answers={savedAnswers}
+        onClose={() => setIsAnswersVaultOpen(false)}
       />
     </div>
   );
