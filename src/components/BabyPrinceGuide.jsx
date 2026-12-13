@@ -19,7 +19,7 @@ const PRINCE_WHISPERS = [
   "under the endless sky, the two brightest stars are right beside me ♡",
   "break the wax seals on the 'Open When…' envelopes whenever you need me ♡",
   "flip the cheeky cards & claim your Sweet 17 love vouchers — just between us ♡",
-  "seventeen years of being effortlessly, wonderfully you ♡",
+  "THIS ONE!! THE BEST MEMORY SO FAR IN OUR LIVES — click to see it up close ♡",
   "make a Jan 1st wish and blow out all 17 candles (click them or blow into your mic!) 🕯️"
 ];
 

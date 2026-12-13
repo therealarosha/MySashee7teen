@@ -145,7 +145,7 @@ export const SLIDE_THEMES = [
   { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },      // 13: Dream Night
   { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },        // 14: Promises
   { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // 15: Just You & Me (Our Own Little World)
-  { ...BASE_PALETTES.brownLight, id: "u16-brown-light" },        // 16: Seventeen Years of Being You
+  { ...BASE_PALETTES.maroonWhite, id: "u16-maroon-white" },      // 16: THE BEST MEMORY SO FAR IN OUR LIVES (IMG_5779)
   { ...BASE_PALETTES.lightBlueWhite, id: "u17-lightblue-white" } // 17: Jan 1st Happy 17th Finale
 ];
 
@@ -155,6 +155,9 @@ export const ANSWERS_WEBHOOK_URL = null;
 
 // Flowing background memories (clickable to enlarge with falling roses!)
 export const BACKGROUND_FLOW_PHOTOS = [
+  { src: "./photos/me-n-her/me-n-her-19.jpg", caption: "unforgettable ♡", date: "me & her" },
+  { src: "./photos/me-n-her/me-n-her-21.jpg", caption: "my favorite day", date: "me & her" },
+  { src: "./photos/me-n-her/me-n-her-23.jpg", caption: "pure happiness ♡", date: "me & her" },
   { src: "./photos/me-n-her/me-n-her-14.jpg", caption: "just us ♡", date: "me & her" },
   { src: "./photos/just-her/just-her-09.jpg", caption: "my favorite smile", date: "sashee ♡" },
   { src: "./photos/speaking/speaking-05.jpg", caption: "commanding the room", date: "speaker" },
@@ -475,7 +478,20 @@ Arosha ♥️`,
     ]
   },
 
-  // Universe 17: Light Blue & White — Jan 1st Finale Letter + 4-Photo Strip
+  // Universe 16: Maroon & White — THE BEST MEMORY SO FAR IN OUR LIVES (IMG_5779)
+  bestMemory: {
+    kicker: "core memory · forever framed",
+    title: "THE BEST MEMORY\nSO FAR IN\nOUR LIVES",
+    handwritten: "if i could freeze one single moment in time forever, it would be this one ♡",
+    note: "Every laugh, every heartbeat, every second of this memory still feels like pure magic — and it's only the beginning of all the best memories waiting for us.",
+    photo: {
+      src: "./photos/me-n-her/best-memory-5779.jpg",
+      caption: "the best memory so far ♡",
+      date: "forever ours"
+    }
+  },
+
+  // Universe 17: Light Blue & White — Jan 1st Finale Letter + Mix of Newly Converted Photos
   finale: {
     kicker: "january 1st · happy 17th birthday",
     title: "To my dearest\nSashee ♡",
@@ -484,10 +500,10 @@ Arosha ♥️`,
       "Happy 17th birthday, my love. While the whole world celebrates the start of a new year on January 1st, my whole world celebrates the day you were born. Watching you grow into the kind, resilient, radiant person you are is my favorite thing in this world. From universe to universe, my universe is always my Sashee.",
     signature: "All my love, always — Arosha ♡",
     photos: [
-      { src: "./photos/me-n-her/me-n-her-10.jpg", caption: "forever" },
-      { src: "./photos/me-n-her/me-n-her-11.jpg", caption: "my" },
-      { src: "./photos/me-n-her/me-n-her-12.jpg", caption: "favorite" },
-      { src: "./photos/me-n-her/me-n-her-13.jpg", caption: "girl ♡" }
+      { src: "./photos/me-n-her/me-n-her-18.jpg", caption: "forever" },
+      { src: "./photos/me-n-her/me-n-her-20.jpg", caption: "my" },
+      { src: "./photos/me-n-her/me-n-her-22.jpg", caption: "favorite" },
+      { src: "./photos/me-n-her/me-n-her-24.jpg", caption: "girl ♡" }
     ]
   }
 };

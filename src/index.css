@@ -1611,6 +1611,103 @@ body,
   line-height: 1.5;
 }
 
+/* Universe 16: Flashy Spotlight — THE BEST MEMORY SO FAR IN OUR LIVES */
+.spread-best-memory {
+  position: relative;
+}
+
+.best-mem-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 65;
+}
+
+.best-mem-title {
+  letter-spacing: -0.015em;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.25);
+}
+
+.best-mem-visual {
+  position: relative;
+  min-height: 490px;
+}
+
+.best-mem-starburst {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.14) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 18%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 18%, transparent 70%);
+  animation: slowSpin 26s linear infinite;
+  pointer-events: none;
+}
+
+.best-mem-ring {
+  position: absolute;
+  width: 410px;
+  height: 410px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border);
+  pointer-events: none;
+}
+
+.best-mem-sparks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.best-mem-spark {
+  position: absolute;
+  color: var(--ink);
+}
+
+.best-mem-frame-wrap {
+  position: relative;
+  width: min(370px, 82%);
+  z-index: 6;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow:
+    0 32px 85px rgba(0, 0, 0, 0.42),
+    0 0 42px rgba(255, 255, 255, 0.22);
+}
+
+.best-mem-hero-photo {
+  width: 100%;
+  box-shadow: none;
+}
+
+.best-mem-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmerSweep {
+  0%, 55% { transform: translateX(-125%); }
+  100% { transform: translateX(135%); }
+}
+
 @media (max-width: 820px) {
   .book-cover-board {
     grid-template-columns: 1fr;
@@ -3569,6 +3666,103 @@ body,
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.5;
+}
+
+/* Universe 16: Flashy Spotlight — THE BEST MEMORY SO FAR IN OUR LIVES */
+.spread-best-memory {
+  position: relative;
+}
+
+.best-mem-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 65;
+}
+
+.best-mem-title {
+  letter-spacing: -0.015em;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.25);
+}
+
+.best-mem-visual {
+  position: relative;
+  min-height: 490px;
+}
+
+.best-mem-starburst {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.14) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 18%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 18%, transparent 70%);
+  animation: slowSpin 26s linear infinite;
+  pointer-events: none;
+}
+
+.best-mem-ring {
+  position: absolute;
+  width: 410px;
+  height: 410px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border);
+  pointer-events: none;
+}
+
+.best-mem-sparks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.best-mem-spark {
+  position: absolute;
+  color: var(--ink);
+}
+
+.best-mem-frame-wrap {
+  position: relative;
+  width: min(370px, 82%);
+  z-index: 6;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow:
+    0 32px 85px rgba(0, 0, 0, 0.42),
+    0 0 42px rgba(255, 255, 255, 0.22);
+}
+
+.best-mem-hero-photo {
+  width: 100%;
+  box-shadow: none;
+}
+
+.best-mem-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmerSweep {
+  0%, 55% { transform: translateX(-125%); }
+  100% { transform: translateX(135%); }
 }
 
 @media (max-width: 820px) {

@@ -23,7 +23,7 @@ import {
 import { TopBar } from "./components/TopBar.jsx";
 import {
   BabySasheeSlide,
-  ChapterOneSlide,
+  BestMemorySlide,
   CoverSlide,
   DancingTributeSlide,
   DreamNightSlide,
@@ -481,7 +481,7 @@ export default function App() {
       case 14:
         return <OurWorldSlide data={WRAPPED_DATA} />;
       case 15:
-        return <ChapterOneSlide data={WRAPPED_DATA} />;
+        return <BestMemorySlide data={WRAPPED_DATA} />;
       case 16:
         return (
           <FinaleSlide

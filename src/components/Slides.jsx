@@ -1231,6 +1231,135 @@ export function OurWorldSlide({ data }) {
   );
 }
 
+const BEST_MEM_SPARKS = Array.from({ length: 24 }, (_, i) => {
+  const angle = (i / 24) * Math.PI * 2;
+  const dist = 165 + (i % 4) * 58;
+  return {
+    id: i,
+    x: Math.cos(angle) * dist,
+    y: Math.sin(angle) * dist * 0.85,
+    size: 10 + (i % 3) * 5,
+    outline: i % 2 === 1,
+    delay: 0.18 + (i % 5) * 0.05
+  };
+});
+
+/* 16. Maroon & White — Flashy Spotlight: THE BEST MEMORY SO FAR IN OUR LIVES (IMG_5779) */
+export function BestMemorySlide({ data }) {
+  const s = data.bestMemory;
+  return (
+    <div className="spread spread-best-memory">
+      {/* Camera flash burst on entrance */}
+      <motion.div
+        className="best-mem-flash"
+        initial={{ opacity: 0.92 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+        aria-hidden="true"
+      />
+
+      <div className="spread-text">
+        <motion.div
+          className="kicker best-mem-kicker"
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.55, delay: 0.15 }}
+        >
+          <Sparkles size={13} />
+          <span>{s.kicker}</span>
+          <Sparkles size={13} />
+        </motion.div>
+
+        <motion.h2
+          className="display-title best-mem-title"
+          initial={{ opacity: 0, scale: 1.18, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 170, damping: 16, delay: 0.2 }}
+        >
+          {s.title}
+        </motion.h2>
+
+        <motion.p
+          className="handwritten-lead"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.42 }}
+        >
+          {s.handwritten}
+        </motion.p>
+
+        <HeartDivider delay={0.5} />
+
+        <motion.p
+          className="body-note"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.56 }}
+        >
+          {s.note}
+        </motion.p>
+      </div>
+
+      <div className="spread-visual best-mem-visual">
+        {/* Rotating starburst halo behind the hero photo */}
+        <div className="best-mem-starburst" aria-hidden="true" />
+
+        {/* Pulsing spotlight ring */}
+        <motion.div
+          className="best-mem-ring"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: [0.95, 1.06, 0.95], opacity: [0.35, 0.75, 0.35] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden="true"
+        />
+
+        {/* Radiant burst of sparkling hearts */}
+        <div className="best-mem-sparks" aria-hidden="true">
+          {BEST_MEM_SPARKS.map((sp) => (
+            <motion.span
+              key={sp.id}
+              className="best-mem-spark"
+              initial={{ opacity: 0, scale: 0.2, x: 0, y: 0 }}
+              animate={{
+                opacity: [0, 1, 0],
+                scale: [0.2, 1.25, 0.7],
+                x: sp.x,
+                y: sp.y
+              }}
+              transition={{
+                duration: 1.5,
+                delay: sp.delay,
+                ease: [0.16, 1, 0.3, 1]
+              }}
+            >
+              <HeartSvg size={sp.size} outline={sp.outline} />
+            </motion.span>
+          ))}
+        </div>
+
+        {/* Hero Photo Frame with dramatic spring drop + light shimmer */}
+        <motion.div
+          className="best-mem-frame-wrap"
+          initial={{ opacity: 0, scale: 0.72, rotate: -6 }}
+          animate={{ opacity: 1, scale: 1, rotate: -1.2 }}
+          transition={{ type: "spring", stiffness: 150, damping: 14, delay: 0.22 }}
+        >
+          <PhotoFrame
+            src={s.photo.src}
+            caption={s.photo.caption}
+            date={s.photo.date}
+            aspect="portrait"
+            tilt={0}
+            delay={0}
+            className="best-mem-hero-photo"
+          />
+          <span className="best-mem-shimmer" aria-hidden="true" />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 /* 17. Light Blue & White — Jan 1st Finale: 17 Blow-Out Candles, Letter & Hidden Secret Video Note */
 export function FinaleSlide({ data, onOpenSummary, onReplay, onDuckMusic }) {
   const s = data.finale;
