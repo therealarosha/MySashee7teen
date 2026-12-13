@@ -660,20 +660,47 @@ body,
   font-style: italic;
   font-size: 16px;
   color: var(--muted);
+  transition: color 0.35s ease, transform 0.35s ease;
+}
+
+.essence-pct.is-infinite {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .essence-track {
-  height: 3px;
+  position: relative;
+  height: 3.5px;
   width: 100%;
   background: var(--border);
   border-radius: 99px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .essence-fill {
   height: 100%;
   background: var(--ink);
   border-radius: 99px;
+  position: relative;
+}
+
+.essence-fill.beyond-screen {
+  box-shadow: 0 0 12px var(--heart-color);
+}
+
+.scale-heart-burst {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.scale-burst-heart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
 }
 
 /* Slide 8: Minimal Vinyl Soundtrack */
@@ -799,10 +826,24 @@ body,
   cursor: default;
 }
 
+.bottom-center-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
 .bottom-hearts-nav {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.universe-motto {
+  font-family: var(--font-hand);
+  font-size: 17px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
 }
 
 .heart-dot-btn {
@@ -1188,6 +1229,124 @@ body,
   .poem-reader-col {
     padding: 22px 20px 16px;
   }
+}
+
+/* Full-Screen Heart Loading Animation */
+.heart-loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.loader-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.loader-heart-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+
+.loader-heart-svg {
+  color: var(--ink);
+}
+
+.loader-burst-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.loader-burst-heart {
+  position: absolute;
+  color: var(--ink);
+}
+
+.loader-pct {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 28px;
+  letter-spacing: 0.06em;
+}
+
+.loader-quote {
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 2.2vw, 28px);
+  color: var(--muted);
+  max-width: 560px;
+}
+
+/* Minimal 2-Tone Universe Jump Transition */
+.universe-warp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.warp-ring {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.warp-ring.ring-2 {
+  width: 240px;
+  height: 240px;
+  border-style: dashed;
+}
+
+.warp-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.warp-whisper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.warp-universe-tag {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.warp-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-hand);
+  font-size: 21px;
+  color: var(--ink);
 }
 
 /* Keyframes */

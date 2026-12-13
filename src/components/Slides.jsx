@@ -49,6 +49,104 @@ function HeartDivider({ delay = 0.2 }) {
   );
 }
 
+const SCALE_BURST_HEARTS = Array.from({ length: 10 }, (_, i) => ({
+  id: i,
+  dx: (i % 2 === 0 ? 1 : -0.4) * (18 + (i * 11) % 62),
+  dy: -16 - ((i * 13) % 52) + (i % 3 === 0 ? 34 : 0),
+  size: 9 + (i % 3) * 4,
+  outline: i % 2 === 1,
+  rot: (i % 2 === 0 ? 1 : -1) * (12 + i * 5)
+}));
+
+function OverflowHeartScale({ label, delay = 0.35 }) {
+  const [phase, setPhase] = useState("filling"); // filling -> burst -> beyond
+  const [displayPct, setDisplayPct] = useState(0);
+
+  useEffect(() => {
+    let raf;
+    let t1;
+    let t2;
+    const startTimer = setTimeout(() => {
+      const duration = 850;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 2.5);
+        setDisplayPct(Math.round(eased * 100));
+        if (p < 1) {
+          raf = requestAnimationFrame(step);
+        } else {
+          setPhase("burst");
+          t1 = setTimeout(() => setPhase("beyond"), 120);
+        }
+      };
+      raf = requestAnimationFrame(step);
+    }, delay * 1000);
+
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      cancelAnimationFrame(raf);
+    };
+  }, [delay]);
+
+  const isOver = phase === "burst" || phase === "beyond";
+
+  return (
+    <motion.div className="essence-row" {...softRise(delay)}>
+      <div className="essence-head">
+        <span>{label}</span>
+        <span className={`essence-pct ${isOver ? "is-infinite" : ""}`}>
+          {isOver ? "100% → ∞ ♡" : `${displayPct}%`}
+        </span>
+      </div>
+      <div className="essence-track overflow-visible">
+        <motion.div
+          className={`essence-fill ${phase === "beyond" ? "beyond-screen" : ""}`}
+          initial={{ width: "0%" }}
+          animate={{
+            width:
+              phase === "beyond"
+                ? "165vw"
+                : phase === "burst"
+                  ? "100%"
+                  : `${displayPct}%`
+          }}
+          transition={
+            phase === "beyond"
+              ? { duration: 1.15, ease: [0.16, 1, 0.3, 1] }
+              : { duration: 0.08, ease: "linear" }
+          }
+        />
+
+        {/* Heart explosion right at the 100% mark */}
+        {isOver && (
+          <div className="scale-heart-burst" aria-hidden="true">
+            {SCALE_BURST_HEARTS.map((h) => (
+              <motion.span
+                key={h.id}
+                className="scale-burst-heart"
+                initial={{ opacity: 0.95, scale: 0.3, x: 0, y: 0, rotate: 0 }}
+                animate={{
+                  opacity: 0,
+                  scale: 1.15,
+                  x: h.dx,
+                  y: h.dy,
+                  rotate: h.rot
+                }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HeartSvg size={h.size} outline={h.outline} />
+              </motion.span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 /* 1. Navy Blue & White — Cover Split */
 export function CoverSlide({ data, onStart }) {
   const c = data.cover;
@@ -469,28 +567,11 @@ export function EssenceSlide({ data }) {
 
         <div className="essence-bars">
           {s.traits.map((tr, i) => (
-            <motion.div
-              className="essence-row"
+            <OverflowHeartScale
               key={tr.label}
-              {...softRise(0.34 + i * 0.08)}
-            >
-              <div className="essence-head">
-                <span>{tr.label}</span>
-                <span className="essence-pct">{tr.pct}%</span>
-              </div>
-              <div className="essence-track">
-                <motion.div
-                  className="essence-fill"
-                  initial={{ width: "0%" }}
-                  animate={{ width: `${tr.pct}%` }}
-                  transition={{
-                    duration: 0.95,
-                    delay: 0.4 + i * 0.1,
-                    ease: [0.22, 1, 0.36, 1]
-                  }}
-                />
-              </div>
-            </motion.div>
+              label={tr.label}
+              delay={0.35 + i * 0.32}
+            />
           ))}
         </div>
       </div>

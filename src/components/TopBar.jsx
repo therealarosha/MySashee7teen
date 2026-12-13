@@ -47,8 +47,8 @@ export function TopBar({
         </div>
 
         <div className="top-bar-right">
-          <span className="palette-tag" title="Current two-tone palette">
-            {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {themeName}
+          <span className="palette-tag" title="Current two-tone universe">
+            universe {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {themeName}
           </span>
           <button
             type="button"

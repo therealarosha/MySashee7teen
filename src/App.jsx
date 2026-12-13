@@ -17,6 +17,8 @@ import {
 } from "./components/Slides.jsx";
 import { SummaryModal } from "./components/SummaryModal.jsx";
 import { PoemBookModal } from "./components/PoemBookModal.jsx";
+import { HeartLoader } from "./components/HeartLoader.jsx";
+import { UniverseTransition } from "./components/UniverseTransition.jsx";
 
 const SLIDE_DURATION_MS = 10000;
 const TOTAL_SLIDES = SLIDE_THEMES.length;
@@ -26,6 +28,8 @@ export default function App() {
   const [isPaused, setIsPaused] = useState(true); // Unhurried by default so she can read at her own pace
   const [isSoundOn, setIsSoundOn] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [jumpKey, setJumpKey] = useState(0);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isPoemBookOpen, setIsPoemBookOpen] = useState(false);
   const [activePoemIndex, setActivePoemIndex] = useState(0);
@@ -97,12 +101,15 @@ export default function App() {
   const goToSlide = useCallback(
     (nextIdx) => {
       const clamped = Math.max(0, Math.min(nextIdx, TOTAL_SLIDES - 1));
+      if (clamped !== currentIndex) {
+        setJumpKey((k) => k + 1);
+      }
       elapsedRef.current = 0;
       setProgressPct(clamped === TOTAL_SLIDES - 1 ? 100 : 0);
       setCurrentIndex(clamped);
       playChime(clamped);
     },
-    [playChime]
+    [currentIndex, playChime]
   );
 
   const nextSlide = useCallback(() => {
@@ -229,6 +236,14 @@ export default function App() {
         }
       }}
     >
+      {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
+
+      <UniverseTransition
+        jumpKey={jumpKey}
+        universeNumber={currentIndex + 1}
+        universeName={theme.name}
+      />
+
       <HeartAtmosphere
         clickHearts={clickHearts}
         extraDense={currentIndex === TOTAL_SLIDES - 1}
@@ -253,10 +268,10 @@ export default function App() {
           <motion.section
             key={currentIndex}
             className="slide-container"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, scale: 0.93, filter: "blur(6px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 1.06, filter: "blur(6px)" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
             {renderSlide()}
           </motion.section>
@@ -278,22 +293,27 @@ export default function App() {
           <span>previous</span>
         </button>
 
-        <div className="bottom-hearts-nav" aria-label="Page navigation">
-          {SLIDE_THEMES.map((t, i) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                goToSlide(i);
-              }}
-              aria-label={`Go to page ${i + 1}: ${t.name}`}
-              title={`${i + 1}. ${t.name}`}
-            >
-              <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
-            </button>
-          ))}
+        <div className="bottom-center-group">
+          <div className="bottom-hearts-nav" aria-label="Universe navigation">
+            {SLIDE_THEMES.map((t, i) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goToSlide(i);
+                }}
+                aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
+                title={`Universe ${i + 1}: ${t.name}`}
+              >
+                <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
+              </button>
+            ))}
+          </div>
+          <div className="universe-motto">
+            from universe to universe, my universe is always my Sashee ♡
+          </div>
         </div>
 
         <button
