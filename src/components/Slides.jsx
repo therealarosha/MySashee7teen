@@ -7,8 +7,9 @@ import { POEM_STATS, POEMS } from "../data/poems.js";
 import { getUniqueReason } from "../data/loveReasons.js";
 import { SONGS } from "../data/songs.js";
 import {
-  BirthdayCandlesAndVoiceNote,
+  BirthdayCandles,
   OpenWhenEnvelopes,
+  SecretNoteModal,
   VouchersAndFlipCards
 } from "./InteractiveExtras.jsx";
 
@@ -1230,70 +1231,92 @@ export function OurWorldSlide({ data }) {
   );
 }
 
-/* 17. Light Blue & White — Jan 1st Finale: 17 Blow-Out Candles, Letter & Voice Note */
+/* 17. Light Blue & White — Jan 1st Finale: 17 Blow-Out Candles, Letter & Hidden Secret Video Note */
 export function FinaleSlide({ data, onOpenSummary, onReplay, onDuckMusic }) {
   const s = data.finale;
+  const [secretOpen, setSecretOpen] = useState(false);
+
+  // Split trailing heart from signature so the ♡ next to "Arosha" is the secret unnoticeable trigger!
+  const sigBase = s.signature.replace(/\s*♡\s*$/, "");
+
   return (
-    <div className="spread spread-finale">
-      <div className="spread-text finale-letter-col">
-        <motion.div className="kicker" {...softRise(0.06)}>
-          <HeartSvg size={11} />
-          <span>{s.kicker}</span>
-        </motion.div>
-        <motion.h2 className="display-title" {...softRise(0.14)}>
-          {s.title}
-        </motion.h2>
-        <motion.p className="handwritten-lead" {...softRise(0.22)}>
-          {s.handwritten}
-        </motion.p>
+    <>
+      <div className="spread spread-finale">
+        <div className="spread-text finale-letter-col">
+          <motion.div className="kicker" {...softRise(0.06)}>
+            <HeartSvg size={11} />
+            <span>{s.kicker}</span>
+          </motion.div>
+          <motion.h2 className="display-title" {...softRise(0.14)}>
+            {s.title}
+          </motion.h2>
+          <motion.p className="handwritten-lead" {...softRise(0.22)}>
+            {s.handwritten}
+          </motion.p>
 
-        <BirthdayCandlesAndVoiceNote onDuckMusic={onDuckMusic} />
+          <BirthdayCandles />
 
-        <motion.p className="body-note finale-letter-body" {...softRise(0.34)}>
-          {s.letter}
-        </motion.p>
-        <motion.div className="handwritten-sig" {...softRise(0.42)}>
-          {s.signature}
-        </motion.div>
+          <motion.p className="body-note finale-letter-body" {...softRise(0.34)}>
+            {s.letter}
+          </motion.p>
+          <motion.div className="handwritten-sig" {...softRise(0.42)}>
+            <span>{sigBase} </span>
+            <span
+              className="secret-sig-heart"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSecretOpen(true);
+              }}
+            >
+              ♡
+            </span>
+          </motion.div>
 
-        <motion.div className="finale-btn-row" {...softRise(0.48)}>
-          <button
-            type="button"
-            className="solid-cta"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenSummary();
-            }}
-          >
-            <HeartSvg size={14} />
-            <span>keepsake card</span>
-          </button>
-          <button
-            type="button"
-            className="outline-cta"
-            onClick={(e) => {
-              e.stopPropagation();
-              onReplay();
-            }}
-          >
-            <RotateCcw size={14} />
-            <span>read again</span>
-          </button>
-        </motion.div>
+          <motion.div className="finale-btn-row" {...softRise(0.48)}>
+            <button
+              type="button"
+              className="solid-cta"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenSummary();
+              }}
+            >
+              <HeartSvg size={14} />
+              <span>keepsake card</span>
+            </button>
+            <button
+              type="button"
+              className="outline-cta"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReplay();
+              }}
+            >
+              <RotateCcw size={14} />
+              <span>read again</span>
+            </button>
+          </motion.div>
+        </div>
+
+        <div className="spread-visual visual-quad">
+          {s.photos.map((p, i) => (
+            <PhotoFrame
+              key={i}
+              src={p.src}
+              caption={p.caption}
+              aspect="square"
+              tilt={i % 2 === 0 ? -2.4 : 2.4}
+              delay={0.2 + i * 0.09}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="spread-visual visual-quad">
-        {s.photos.map((p, i) => (
-          <PhotoFrame
-            key={i}
-            src={p.src}
-            caption={p.caption}
-            aspect="square"
-            tilt={i % 2 === 0 ? -2.4 : 2.4}
-            delay={0.2 + i * 0.09}
-          />
-        ))}
-      </div>
-    </div>
+      <SecretNoteModal
+        isOpen={secretOpen}
+        onClose={() => setSecretOpen(false)}
+        onDuckMusic={onDuckMusic}
+      />
+    </>
   );
 }

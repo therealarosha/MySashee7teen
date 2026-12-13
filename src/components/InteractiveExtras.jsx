@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Flame, Mail, Mic, MicOff, Sparkles, Ticket, Volume2, X } from "lucide-react";
+import { Check, Flame, Mail, Mic, MicOff, Sparkles, Ticket, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 /* -----------------------------------------------------------
@@ -265,19 +265,16 @@ export function VouchersAndFlipCards() {
 }
 
 /* -----------------------------------------------------------
-   3. 17 Blow-Out Birthday Candles + Arosha Voice Note (Universe 17)
+   3. 17 Blow-Out Birthday Candles (Universe 17)
 ----------------------------------------------------------- */
-export function BirthdayCandlesAndVoiceNote({ onDuckMusic }) {
+export function BirthdayCandles() {
   const [litCandles, setLitCandles] = useState(() =>
     Array.from({ length: 17 }, () => true)
   );
   const [micActive, setMicActive] = useState(false);
-  const [voicePlaying, setVoicePlaying] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState("");
 
   const micStreamRef = useRef(null);
   const micRafRef = useRef(null);
-  const voiceAudioRef = useRef(null);
 
   const litCount = litCandles.filter(Boolean).length;
   const allOut = litCount === 0;
@@ -295,7 +292,6 @@ export function BirthdayCandlesAndVoiceNote({ onDuckMusic }) {
     setLitCandles(Array.from({ length: 17 }, () => true));
   };
 
-  // Optional microphone blow detection!
   const stopMic = () => {
     cancelAnimationFrame(micRafRef.current);
     if (micStreamRef.current) {
@@ -353,44 +349,8 @@ export function BirthdayCandlesAndVoiceNote({ onDuckMusic }) {
   }, [allOut, micActive]);
 
   useEffect(() => {
-    return () => {
-      stopMic();
-      if (voiceAudioRef.current) voiceAudioRef.current.pause();
-    };
+    return () => stopMic();
   }, []);
-
-  const toggleVoiceNote = () => {
-    if (voicePlaying && voiceAudioRef.current) {
-      voiceAudioRef.current.pause();
-      setVoicePlaying(false);
-      onDuckMusic?.(false);
-      return;
-    }
-
-    if (!voiceAudioRef.current) {
-      const a = new Audio("./audio/voice-note.mp3");
-      a.onended = () => {
-        setVoicePlaying(false);
-        onDuckMusic?.(false);
-      };
-      a.onerror = () => {
-        setVoicePlaying(false);
-        onDuckMusic?.(false);
-        setVoiceStatus("Drop voice-note.mp3 into public/audio/ to hear Arosha's voice ♡");
-      };
-      voiceAudioRef.current = a;
-    }
-
-    setVoiceStatus("");
-    onDuckMusic?.(true);
-    voiceAudioRef.current
-      .play()
-      .then(() => setVoicePlaying(true))
-      .catch(() => {
-        onDuckMusic?.(false);
-        setVoiceStatus("Drop voice-note.mp3 into public/audio/ to hear Arosha's voice ♡");
-      });
-  };
 
   return (
     <div className="finale-interactive-box" onClick={(e) => e.stopPropagation()}>
@@ -442,18 +402,86 @@ export function BirthdayCandlesAndVoiceNote({ onDuckMusic }) {
           </button>
         ))}
       </div>
-
-      <div className="voice-note-bar">
-        <button
-          type="button"
-          className={`voice-note-btn is-clickable ${voicePlaying ? "is-playing" : ""}`}
-          onClick={toggleVoiceNote}
-        >
-          <Volume2 size={14} />
-          <span>{voicePlaying ? "playing Arosha's voice ♡" : "hear Arosha's Jan 1st voice note ♡"}</span>
-        </button>
-        {voiceStatus && <span className="voice-note-hint">{voiceStatus}</span>}
-      </div>
     </div>
+  );
+}
+
+/* -----------------------------------------------------------
+   4. Hidden Secret Video / Voice Note Modal
+      (Triggered ONLY by clicking the unnoticeable ♡ next to Arosha's signature!)
+----------------------------------------------------------- */
+export function SecretNoteModal({ isOpen, onClose, onDuckMusic }) {
+  const [videoMissing, setVideoMissing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setVideoMissing(false);
+      onDuckMusic?.(true);
+    } else {
+      onDuckMusic?.(false);
+    }
+    return () => onDuckMusic?.(false);
+  }, [isOpen, onDuckMusic]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="modal-backdrop secret-note-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="secret-note-modal"
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.95 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close-btn"
+              onClick={onClose}
+              aria-label="Close secret note"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="kicker" style={{ marginBottom: 8 }}>
+              <HeartSvg size={11} />
+              <span>shh… you found the hidden surprise</span>
+            </div>
+            <h3 className="secret-note-title">A Secret Note Just For You ♡</h3>
+            <p className="secret-note-sub">
+              “i hid this right inside my name so only you would find it.”
+            </p>
+
+            {!videoMissing ? (
+              <div className="secret-video-frame">
+                <video
+                  src="./media/secret-note.mp4"
+                  controls
+                  autoPlay
+                  playsInline
+                  className="secret-video-el"
+                  onError={() => setVideoMissing(true)}
+                />
+              </div>
+            ) : (
+              <div className="secret-video-placeholder">
+                <HeartSvg size={32} outline />
+                <p>Secret video note slot is hidden &amp; ready ♡</p>
+                <small>
+                  Drop your video as <code>public/media/secret-note.mp4</code> whenever you&apos;re ready and it will play right here automatically.
+                </small>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
