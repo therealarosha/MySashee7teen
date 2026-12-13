@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Copy, Download, Lock, Unlock, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Lock, Music, Unlock, Volume2, VolumeX, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 const REACTIONS = [
@@ -25,6 +25,9 @@ export function loadSavedAnswers() {
 export function SecretLockScreen({
   questions,
   webhookUrl,
+  isSoundOn,
+  currentSong,
+  onToggleSound,
   onUnlock,
   onSkipPreview
 }) {
@@ -98,6 +101,21 @@ export function SecretLockScreen({
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
+      {currentSong && (
+        <button
+          type="button"
+          className="lock-music-pill"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSound?.();
+          }}
+          title={isSoundOn ? "Mute music" : "Play music"}
+        >
+          <Music size={12} />
+          <span>{currentSong.shortTitle}</span>
+          {isSoundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
+        </button>
+      )}
       <div className="lock-card">
         <div className="lock-icon-ring">
           {unlocking ? <Unlock size={22} /> : <Lock size={22} />}

@@ -29,11 +29,11 @@ import {
   DreamNightSlide,
   EssenceSlide,
   FinaleSlide,
-  FriendWishesSlide,
   GallerySlide,
   HeadPrefectSlide,
   InfiniteLoveSlide,
   MemoriesSlide,
+  OurWorldSlide,
   PromisesSlide,
   SoundtrackSlide,
   SpeakerTributeSlide,
@@ -55,7 +55,7 @@ const TOTAL_SLIDES = SLIDE_THEMES.length;
 export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(true); // Unhurried by default so she can read at her own pace
-  const [isSoundOn, setIsSoundOn] = useState(false);
+  const [isSoundOn, setIsSoundOn] = useState(true); // Starts right from the 15-question lock screen!
   const [currentSongId, setCurrentSongId] = useState(UNIVERSE_SONG_MAP[0]);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -85,133 +85,195 @@ export default function App() {
   }, []);
 
   const elapsedRef = useRef(0);
-  const audioRef = useRef(null);
-  const fadeIntervalRef = useRef(null);
-  const loadedSongIdRef = useRef(null);
+  const decksRef = useRef([null, null]);
+  const activeDeckIdxRef = useRef(0);
+  const activeSongIdRef = useRef(null);
+  const crossfadeRafRef = useRef(null);
+  const isSoundOnRef = useRef(true);
   const heartIdRef = useRef(0);
   const touchStartXRef = useRef(0);
+
+  const TARGET_VOLUME = 0.55;
+  const CROSSFADE_MS = 2200;
 
   const theme = SLIDE_THEMES[currentIndex];
   const currentSong = getSongById(currentSongId);
 
-  // Smooth HTML5 audio cross-fade to the best part (`startTime`) of any song
-  const playTrackBestPart = useCallback((songId) => {
-    const song = getSongById(songId);
-    if (!audioRef.current) {
-      const el = new Audio();
-      el.preload = "auto";
-      el.volume = 0;
-      audioRef.current = el;
+  useEffect(() => {
+    isSoundOnRef.current = isSoundOn;
+  }, [isSoundOn]);
+
+  // Dual-deck equal-power crossfader (zero silence gap, cinema-smooth transitions)
+  const ensureDecks = useCallback(() => {
+    if (!decksRef.current[0]) {
+      const a = new Audio();
+      const b = new Audio();
+      a.preload = "auto";
+      b.preload = "auto";
+      a.volume = 0;
+      b.volume = 0;
+      decksRef.current = [a, b];
     }
-    const audio = audioRef.current;
+    return decksRef.current;
+  }, []);
 
-    const startNewTrack = () => {
-      loadedSongIdRef.current = song.id;
-      audio.src = song.src;
-      audio.volume = 0;
+  const crossfadeToSong = useCallback(
+    (songId) => {
+      const song = getSongById(songId);
+      const [deckA, deckB] = ensureDecks();
+      const outIdx = activeDeckIdxRef.current;
+      const inIdx = outIdx === 0 ? 1 : 0;
+      const outDeck = outIdx === 0 ? deckA : deckB;
+      const inDeck = inIdx === 0 ? deckA : deckB;
 
-      const seekAndFadeIn = () => {
+      // If same song is already loaded on active deck, just gently fade it up
+      if (activeSongIdRef.current === song.id && outDeck.src) {
+        if (outDeck.paused) {
+          outDeck.play().catch(() => {});
+        }
+        cancelAnimationFrame(crossfadeRafRef.current);
+        const startVol = outDeck.volume;
+        const startTime = performance.now();
+        const rampUp = (now) => {
+          const p = Math.min((now - startTime) / 900, 1);
+          outDeck.volume = startVol + (TARGET_VOLUME - startVol) * p;
+          if (p < 1 && isSoundOnRef.current) {
+            crossfadeRafRef.current = requestAnimationFrame(rampUp);
+          }
+        };
+        crossfadeRafRef.current = requestAnimationFrame(rampUp);
+        return;
+      }
+
+      // Prepare incoming deck at the song's best part (`startTime`)
+      inDeck.pause();
+      inDeck.src = song.src;
+      inDeck.volume = 0;
+
+      const beginEqualPowerCrossfade = () => {
+        if (!isSoundOnRef.current) return;
         try {
-          if (song.startTime && audio.duration && song.startTime < audio.duration - 8) {
-            audio.currentTime = song.startTime;
+          if (song.startTime && inDeck.duration && song.startTime < inDeck.duration - 8) {
+            inDeck.currentTime = song.startTime;
           }
         } catch {
-          // Ignore seek errors before metadata
+          // Ignore seek errors
         }
-        audio
+
+        inDeck
           .play()
           .then(() => {
-            clearInterval(fadeIntervalRef.current);
-            fadeIntervalRef.current = setInterval(() => {
-              if (audio.volume < 0.52) {
-                audio.volume = Math.min(0.55, audio.volume + 0.045);
-              } else {
-                clearInterval(fadeIntervalRef.current);
+            activeDeckIdxRef.current = inIdx;
+            activeSongIdRef.current = song.id;
+
+            cancelAnimationFrame(crossfadeRafRef.current);
+            const outStartVol = outDeck.paused ? 0 : outDeck.volume;
+            const startTime = performance.now();
+
+            const step = (now) => {
+              const p = Math.min((now - startTime) / CROSSFADE_MS, 1);
+              // Equal-power sine/cosine curve for butter-smooth loudness
+              const inGain = Math.sin(p * Math.PI * 0.5);
+              const outGain = Math.cos(p * Math.PI * 0.5);
+
+              inDeck.volume = Math.min(TARGET_VOLUME, inGain * TARGET_VOLUME);
+              if (outStartVol > 0) {
+                outDeck.volume = Math.max(0, outGain * outStartVol);
               }
-            }, 65);
+
+              if (p < 1 && isSoundOnRef.current) {
+                crossfadeRafRef.current = requestAnimationFrame(step);
+              } else {
+                if (outStartVol > 0) {
+                  outDeck.pause();
+                  outDeck.volume = 0;
+                }
+              }
+            };
+
+            crossfadeRafRef.current = requestAnimationFrame(step);
           })
           .catch(() => {
-            // Browser blocked autoplay until user clicks
+            // Will auto-start on the very first click/keypress!
           });
       };
 
-      if (audio.readyState >= 1) {
-        seekAndFadeIn();
+      if (inDeck.readyState >= 1) {
+        beginEqualPowerCrossfade();
       } else {
-        audio.addEventListener("loadedmetadata", seekAndFadeIn, { once: true });
+        inDeck.addEventListener("loadedmetadata", beginEqualPowerCrossfade, {
+          once: true
+        });
+      }
+    },
+    [ensureDecks]
+  );
+
+  // Sync audio with isSoundOn & currentSongId
+  useEffect(() => {
+    const [deckA, deckB] = ensureDecks();
+    if (isSoundOn) {
+      crossfadeToSong(currentSongId);
+    } else {
+      cancelAnimationFrame(crossfadeRafRef.current);
+      const startA = deckA.volume;
+      const startB = deckB.volume;
+      const startTime = performance.now();
+      const fadeOutBoth = (now) => {
+        const p = Math.min((now - startTime) / 700, 1);
+        const mult = Math.cos(p * Math.PI * 0.5);
+        deckA.volume = Math.max(0, startA * mult);
+        deckB.volume = Math.max(0, startB * mult);
+        if (p < 1 && !isSoundOnRef.current) {
+          crossfadeRafRef.current = requestAnimationFrame(fadeOutBoth);
+        } else if (!isSoundOnRef.current) {
+          deckA.pause();
+          deckB.pause();
+        }
+      };
+      crossfadeRafRef.current = requestAnimationFrame(fadeOutBoth);
+    }
+  }, [isSoundOn, currentSongId, crossfadeToSong, ensureDecks]);
+
+  // Unlock browser autoplay on the very first click, tap, or keypress (even on the loader or Q1!)
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (!isSoundOnRef.current) return;
+      const [deckA, deckB] = ensureDecks();
+      const active = activeDeckIdxRef.current === 0 ? deckA : deckB;
+      if (active.paused) {
+        crossfadeToSong(currentSongId);
       }
     };
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+  }, [currentSongId, crossfadeToSong, ensureDecks]);
 
-    // If switching songs while currently playing, smoothly fade out first
-    if (!audio.paused && loadedSongIdRef.current && loadedSongIdRef.current !== song.id) {
-      clearInterval(fadeIntervalRef.current);
-      fadeIntervalRef.current = setInterval(() => {
-        if (audio.volume > 0.05) {
-          audio.volume = Math.max(0, audio.volume - 0.07);
-        } else {
-          clearInterval(fadeIntervalRef.current);
-          audio.pause();
-          startNewTrack();
-        }
-      }, 45);
-    } else if (loadedSongIdRef.current === song.id) {
-      // Resume same song gently
-      audio
-        .play()
-        .then(() => {
-          clearInterval(fadeIntervalRef.current);
-          fadeIntervalRef.current = setInterval(() => {
-            if (audio.volume < 0.52) {
-              audio.volume = Math.min(0.55, audio.volume + 0.05);
-            } else {
-              clearInterval(fadeIntervalRef.current);
-            }
-          }, 60);
-        })
-        .catch(() => {});
-    } else {
-      startNewTrack();
-    }
-  }, []);
-
-  // Keep audio synced with isSoundOn & currentSongId
+  // When active track ends naturally, crossfade smoothly into the next track's best part
   useEffect(() => {
-    if (isSoundOn) {
-      playTrackBestPart(currentSongId);
-    } else if (audioRef.current) {
-      clearInterval(fadeIntervalRef.current);
-      const audio = audioRef.current;
-      fadeIntervalRef.current = setInterval(() => {
-        if (audio.volume > 0.05) {
-          audio.volume = Math.max(0, audio.volume - 0.08);
-        } else {
-          clearInterval(fadeIntervalRef.current);
-          audio.pause();
-        }
-      }, 40);
-    }
-  }, [isSoundOn, currentSongId, playTrackBestPart]);
-
-  // When a song finishes, seamlessly play the next song's best part
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    const [deckA, deckB] = ensureDecks();
     const onEnded = () => {
       const idx = SONGS.findIndex((s) => s.id === currentSongId);
       const next = SONGS[(idx + 1) % SONGS.length];
       setCurrentSongId(next.id);
     };
-    audio.addEventListener("ended", onEnded);
-    return () => audio.removeEventListener("ended", onEnded);
-  }, [currentSongId, isSoundOn]);
+    deckA.addEventListener("ended", onEnded);
+    deckB.addEventListener("ended", onEnded);
+    return () => {
+      deckA.removeEventListener("ended", onEnded);
+      deckB.removeEventListener("ended", onEnded);
+    };
+  }, [currentSongId, ensureDecks]);
 
-  // Cleanup audio on unmount
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      clearInterval(fadeIntervalRef.current);
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
+      cancelAnimationFrame(crossfadeRafRef.current);
+      decksRef.current.forEach((d) => d && d.pause());
     };
   }, []);
 
@@ -407,7 +469,7 @@ export default function App() {
       case 13:
         return <PromisesSlide data={WRAPPED_DATA} />;
       case 14:
-        return <FriendWishesSlide data={WRAPPED_DATA} />;
+        return <OurWorldSlide data={WRAPPED_DATA} />;
       case 15:
         return <ChapterOneSlide data={WRAPPED_DATA} />;
       case 16:
@@ -452,14 +514,15 @@ export default function App() {
             <SecretLockScreen
               questions={LOCK_QUESTIONS}
               webhookUrl={ANSWERS_WEBHOOK_URL}
+              isSoundOn={isSoundOn}
+              currentSong={currentSong}
+              onToggleSound={() => setIsSoundOn((s) => !s)}
               onUnlock={(answers) => {
                 setSavedAnswers(answers);
                 setIsLocked(false);
-                setIsSoundOn(true);
               }}
               onSkipPreview={() => {
                 setIsLocked(false);
-                setIsSoundOn(true);
               }}
             />
           )}

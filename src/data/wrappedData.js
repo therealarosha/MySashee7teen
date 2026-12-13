@@ -144,7 +144,7 @@ export const SLIDE_THEMES = [
   { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },          // 12: Soundtrack
   { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },      // 13: Dream Night
   { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },        // 14: Promises
-  { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // 15: Friends' Wishes Wall
+  { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // 15: Just You & Me (Our Own Little World)
   { ...BASE_PALETTES.brownLight, id: "u16-brown-light" },        // 16: Seventeen Years of Being You
   { ...BASE_PALETTES.lightBlueWhite, id: "u17-lightblue-white" } // 17: Jan 1st Happy 17th Finale
 ];
@@ -429,31 +429,18 @@ Arosha ♥️`,
     ]
   },
 
-  // Universe 15: Pink & White — Wishes From People Who Love You (Friends Wall)
-  friendWishes: {
-    kicker: "from the people who adore you",
-    title: "Wishes for\nJanuary 1st",
-    handwritten: "a little surprise from the friends who love you most ♡",
-    note: "Every friend's message and photo you collect from your private submission form will live right here as a scrollable keepsake wall.",
-    wishes: [
-      {
-        name: "Friend #01",
-        relation: "sample wish slot",
-        message: "Happy 17th birthday, Sashee!! Wishing you the happiest New Year's Day birthday filled with endless laughter, love, and success ♡",
-        photo: null
-      },
-      {
-        name: "Friend #02",
-        relation: "sample wish slot",
-        message: "From dancing on stage to being the most resilient Head Prefect — you inspire all of us every single day. Happy Sweet 17!",
-        photo: null
-      },
-      {
-        name: "Friend #03",
-        relation: "sample wish slot",
-        message: "Here's to 17 years of your iconic smile and kindest heart! So grateful to have you in our lives ♡",
-        photo: null
-      }
+  // Universe 15: Pink & White — Just You & Me (Our Own Little World)
+  ourWorld: {
+    kicker: "just you & me · our little world",
+    title: "My favorite\nplace in\nevery universe",
+    handwritten: "no crowd, no noise — just my babygirl and me ♡",
+    note: "This entire Sweet 17th is just from me to you. Every color, every poem, every song, every little heart on this screen was placed here with only one person in mind — my Sashee.",
+    signature: "— always yours, Arosha ♡",
+    photos: [
+      { src: null, caption: "just us ♡", date: "us 01" },
+      { src: null, caption: "my safe place", date: "us 02" },
+      { src: null, caption: "favorite moments", date: "us 03" },
+      { src: null, caption: "forever & always", date: "us 04" }
     ]
   },
 

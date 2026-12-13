@@ -66,7 +66,7 @@ export const UNIVERSE_SONG_MAP = [
   "naadagam-geeya", // U12: Our Soundtrack (Her #1 Favorite)
   "kuweni",         // U13: A Dream Night With You
   "pandama",        // U14: My Promises to You
-  "datha-dara",     // U15: Friends' Wishes Wall
+  "datha-dara",     // U15: Just You & Me (Our Own Little World)
   "sandawathiye",   // U16: Seventeen Years of Being You
   "naadagam-geeya"  // U17: Jan 1st Happy 17th Finale (Her #1 Favorite)
 ];

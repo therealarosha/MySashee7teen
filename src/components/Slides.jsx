@@ -1219,11 +1219,11 @@ export function SoundtrackSlide({
   );
 }
 
-/* 15. Pink & White — Wishes From People Who Love You (Friends Wall) */
-export function FriendWishesSlide({ data }) {
-  const s = data.friendWishes;
+/* 15. Pink & White — Just You & Me (Our Own Little World) */
+export function OurWorldSlide({ data }) {
+  const s = data.ourWorld;
   return (
-    <div className="spread spread-wishes">
+    <div className="spread">
       <div className="spread-text">
         <motion.div className="kicker" {...softRise(0.06)}>
           <HeartSvg size={11} />
@@ -1239,35 +1239,24 @@ export function FriendWishesSlide({ data }) {
         <motion.p className="body-note" {...softRise(0.34)}>
           {s.note}
         </motion.p>
+        <motion.div className="handwritten-sig" {...softRise(0.44)}>
+          {s.signature}
+        </motion.div>
       </div>
 
-      <motion.div
-        className="wishes-wall-panel"
-        {...softRise(0.24)}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="wishes-wall-scroll">
-          {s.wishes.map((w, i) => (
-            <div className="wish-card" key={`${w.name}-${i}`}>
-              <div className="wish-card-body">
-                <div className="wish-card-head">
-                  <span className="wish-author">{w.name}</span>
-                  <span className="wish-relation">{w.relation}</span>
-                </div>
-                <p className="wish-message">“{w.message}”</p>
-              </div>
-              <PhotoFrame
-                src={w.photo}
-                caption={w.name}
-                aspect="square"
-                tilt={i % 2 === 0 ? -2 : 2}
-                delay={0.25 + i * 0.08}
-                className="wish-photo-thumb"
-              />
-            </div>
-          ))}
-        </div>
-      </motion.div>
+      <div className="spread-visual visual-quad">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={p.date}
+            src={p.src}
+            caption={p.caption}
+            date={p.date}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.2 : 2.2}
+            delay={0.18 + i * 0.09}
+          />
+        ))}
+      </div>
     </div>
   );
 }
