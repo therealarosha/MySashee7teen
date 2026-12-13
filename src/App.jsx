@@ -30,6 +30,7 @@ import {
   MemoriesSlide,
   PromisesSlide,
   SoundtrackSlide,
+  SpeakerTributeSlide,
   StatsSlide,
   UsStatsSlide
 } from "./components/Slides.jsx";
@@ -260,24 +261,26 @@ export default function App() {
       case 3:
         return <HeadPrefectSlide data={WRAPPED_DATA} />;
       case 4:
-        return <UsStatsSlide data={WRAPPED_DATA} />;
+        return <SpeakerTributeSlide data={WRAPPED_DATA} />;
       case 5:
-        return <InfiniteLoveSlide data={WRAPPED_DATA} />;
+        return <UsStatsSlide data={WRAPPED_DATA} />;
       case 6:
-        return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
+        return <InfiniteLoveSlide data={WRAPPED_DATA} />;
       case 7:
-        return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
+        return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 8:
-        return <EssenceSlide data={WRAPPED_DATA} />;
+        return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 9:
-        return <GallerySlide data={WRAPPED_DATA} />;
+        return <EssenceSlide data={WRAPPED_DATA} />;
       case 10:
-        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+        return <GallerySlide data={WRAPPED_DATA} />;
       case 11:
-        return <DreamNightSlide data={WRAPPED_DATA} />;
+        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
       case 12:
-        return <PromisesSlide data={WRAPPED_DATA} />;
+        return <DreamNightSlide data={WRAPPED_DATA} />;
       case 13:
+        return <PromisesSlide data={WRAPPED_DATA} />;
+      case 14:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}

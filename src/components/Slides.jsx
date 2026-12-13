@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Award, BookOpen, ChevronLeft, ChevronRight, Mail, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Award, BookOpen, ChevronLeft, ChevronRight, Mail, Mic, RotateCcw, Sparkles, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
@@ -421,6 +421,57 @@ export function HeadPrefectSlide({ data }) {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/* 5. Dark Brown & Light — Incredible Speaker Tribute */
+export function SpeakerTributeSlide({ data }) {
+  const s = data.speaker;
+  return (
+    <div className="spread spread-reverse">
+      <div className="spread-visual visual-quad">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={p.date}
+            src={p.src}
+            caption={p.caption}
+            date={p.date}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.2 : 2.2}
+            delay={0.18 + i * 0.09}
+          />
+        ))}
+      </div>
+
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <Mic size={12} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note" {...softRise(0.34)}>
+          {s.note}
+        </motion.p>
+
+        <motion.div className="speaker-wave-pill" {...softRise(0.44)}>
+          <Mic size={14} />
+          <span>{s.badge}</span>
+          <div className="speaker-mini-wave" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+        </motion.div>
+      </div>
+    </div>
   );
 }
 

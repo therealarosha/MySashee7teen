@@ -134,16 +134,17 @@ export const SLIDE_THEMES = [
   { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },
   { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },
   { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // Head Prefect Tribute (Light Blue & White)
-  { ...BASE_PALETTES.pinkWhite, id: "u5-pink-white" },
-  { ...BASE_PALETTES.maroonBlack, id: "u6-maroon-black" },
-  { ...BASE_PALETTES.oliveWhite, id: "u7-olive-white" },
-  { ...BASE_PALETTES.brownLight, id: "u8-brown-light" },
+  { ...BASE_PALETTES.brownLight, id: "u5-brown-light" },          // Incredible Speaker Tribute
+  { ...BASE_PALETTES.pinkWhite, id: "u6-pink-white" },
+  { ...BASE_PALETTES.maroonBlack, id: "u7-maroon-black" },
+  { ...BASE_PALETTES.oliveWhite, id: "u8-olive-white" },
   { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u10-lightblue-white" },
-  { ...BASE_PALETTES.navyWhite, id: "u11-navy-white" },
-  { ...BASE_PALETTES.maroonBeige, id: "u12-maroon-beige" },
-  { ...BASE_PALETTES.oliveWhite, id: "u13-olive-white" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u14-lightblue-white" }
+  { ...BASE_PALETTES.maroonBeige, id: "u10-maroon-beige" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u11-lightblue-white" },
+  { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },
+  { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },
+  { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u15-lightblue-white" }
 ];
 
 // Optional: paste a free Formspree / Web3Forms / Discord webhook URL here
@@ -244,6 +245,21 @@ Arosha ♥️`,
       { src: null, caption: "respected by all", date: "364 days" },
       { src: null, caption: "my proudest moment", date: "hp legacy" },
       { src: null, caption: "on top of the world", date: "forever ♡" }
+    ]
+  },
+
+  // Universe 5: Dark Brown & Light — Incredible Speaker Tribute
+  speaker: {
+    kicker: "poise · confidence · grace",
+    title: "The Voice That\nHolds Every\nRoom Still",
+    handwritten: "when you hold a microphone, the whole hall listens ♡",
+    note: "Whether you're speaking in front of the entire school or sharing a quiet thought, you have a rare gift with words. Effortlessly articulate, calm under pressure, and deeply inspiring — watching you speak with such grace makes me prouder than words can say.",
+    badge: "Effortless Eloquence & Poise",
+    photos: [
+      { src: null, caption: "at the podium ♡", date: "speaker 01" },
+      { src: null, caption: "grace under the lights", date: "speaker 02" },
+      { src: null, caption: "born to lead", date: "speaker 03" },
+      { src: null, caption: "so proud of you", date: "speaker 04" }
     ]
   },
 
