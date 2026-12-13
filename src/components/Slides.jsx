@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
@@ -429,7 +429,13 @@ export function ReasonsSlide({ data }) {
 /* 6. Olive Green & White — Interactive 31-Poem Keepsake Spread */
 export function MemoriesSlide({ data, onOpenPoems }) {
   const [previewIdx, setPreviewIdx] = useState(6); // Starts on "The Angel in My Life."
+  const [flipDir, setFlipDir] = useState(1);
   const poem = POEMS[previewIdx];
+
+  const handleTurn = (delta) => {
+    setFlipDir(delta);
+    setPreviewIdx((i) => (i + delta + POEMS.length) % POEMS.length);
+  };
 
   return (
     <div className="spread spread-poems">
@@ -446,7 +452,7 @@ export function MemoriesSlide({ data, onOpenPoems }) {
         </motion.p>
         <HeartDivider delay={0.28} />
         <motion.p className="body-note" {...softRise(0.34)}>
-          Whenever words weren&apos;t enough out loud, I wrote them down for you. Flip through any poem right here, or open the full keepsake book to read all {POEM_STATS.totalPoems}.
+          Whenever words weren&apos;t enough out loud, I wrote them down for you. Turn pages right here, or open the full two-page poetry book to read all {POEM_STATS.totalPoems}.
         </motion.p>
 
         <motion.div className="poem-slide-actions" {...softRise(0.42)}>
@@ -459,7 +465,7 @@ export function MemoriesSlide({ data, onOpenPoems }) {
             }}
           >
             <BookOpen size={15} />
-            <span>open full poetry book</span>
+            <span>open poetry book</span>
           </button>
         </motion.div>
 
@@ -476,49 +482,68 @@ export function MemoriesSlide({ data, onOpenPoems }) {
       </div>
 
       <motion.div
-        className="poem-preview-card"
+        className="poem-preview-card poem-preview-3d"
         {...softRise(0.24)}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="poem-preview-header">
           <span className="poem-preview-count">
-            poem {String(previewIdx + 1).padStart(2, "0")} / {POEMS.length}
+            page {String(previewIdx + 1).padStart(2, "0")} / {POEMS.length}
           </span>
           <div className="poem-preview-controls">
             <button
               type="button"
               className="quiet-btn"
-              onClick={() =>
-                setPreviewIdx((i) => (i - 1 + POEMS.length) % POEMS.length)
-              }
-              aria-label="Previous poem"
+              onClick={() => handleTurn(-1)}
+              aria-label="Turn page back"
             >
               <ChevronLeft size={14} />
             </button>
             <button
               type="button"
               className="quiet-btn"
-              onClick={() => setPreviewIdx((i) => (i + 1) % POEMS.length)}
-              aria-label="Next poem"
+              onClick={() => handleTurn(1)}
+              aria-label="Turn to next page"
             >
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
 
-        <h3 className="poem-preview-title">{poem.title}</h3>
-        <div className="poem-preview-scroll">
-          <p className="poem-preview-body">{poem.body}</p>
+        <div className="poem-preview-3d-stage">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={poem.id}
+              className="poem-preview-page-leaf"
+              initial={{
+                opacity: 0,
+                rotateY: flipDir > 0 ? 42 : -42,
+                transformOrigin: flipDir > 0 ? "left center" : "right center"
+              }}
+              animate={{ opacity: 1, rotateY: 0 }}
+              exit={{
+                opacity: 0,
+                rotateY: flipDir > 0 ? -48 : 48,
+                transformOrigin: flipDir > 0 ? "left center" : "right center"
+              }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <h3 className="poem-preview-title">{poem.title}</h3>
+              <div className="poem-preview-scroll">
+                <p className="poem-preview-body">{poem.body}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <div className="poem-preview-footer">
-          <span className="poem-preview-hint">scroll to read · or click to open all 31</span>
+          <span className="poem-preview-hint">turn pages or open the full open book</span>
           <button
             type="button"
             className="poem-expand-link"
             onClick={() => onOpenPoems(previewIdx)}
           >
-            read full screen ♡
+            open book ♡
           </button>
         </div>
       </motion.div>
