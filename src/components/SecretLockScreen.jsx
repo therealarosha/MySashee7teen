@@ -71,17 +71,30 @@ export function SecretLockScreen({
       }, 480);
     } else {
       setUnlocking(true);
-      // Optional webhook (Formspree / Web3Forms / Discord) if Arosha adds one later
+      // Auto-send her 17 answers via Formspree (email) or Discord Webhook when configured
       if (webhookUrl) {
+        const formatted = nextAnswers
+          .map((a) => `Q${a.number}. ${a.question}\n→ ${a.answer}`)
+          .join("\n\n");
+        const isDiscord = webhookUrl.includes("discord.com/api/webhooks");
         try {
           await fetch(webhookUrl, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              recipient: "Sashee Sweet 17th",
-              completedAt: new Date().toISOString(),
-              answers: nextAnswers
-            })
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify(
+              isDiscord
+                ? {
+                    content: `💌 **Sashee's 17 Sweet 17th Answers** (${new Date().toLocaleString()})\n\n${formatted.slice(0, 1850)}`
+                  }
+                : {
+                    _subject: "💌 Sashee's 17 Sweet 17th Answers",
+                    completedAt: new Date().toLocaleString(),
+                    answersText: formatted
+                  }
+            )
           });
         } catch {
           // Silently continue so Sashee's experience is never interrupted
@@ -259,13 +272,13 @@ export function AnswersViewerModal({ isOpen, answers, onClose }) {
               <HeartSvg size={11} />
               <span>arosha&apos;s secret vault</span>
             </div>
-            <h2 className="answers-modal-title">Sashee&apos;s 15 Answers</h2>
+            <h2 className="answers-modal-title">Sashee&apos;s 17 Answers</h2>
 
             {answers.length === 0 ? (
               <p className="answers-empty">
                 No answers recorded on this browser yet. Once Sashee unlocks the
-                15 questions, every answer she types is saved here (and can also
-                auto-send to your email/webhook when configured).
+                17 questions, every answer she types is saved here and sent
+                straight to your webhook when configured.
               </p>
             ) : (
               <div className="answers-scroll-list">

@@ -156,7 +156,7 @@ export const ANSWERS_WEBHOOK_URL = null;
 // Drop background-looping photo paths here later (e.g. "./photos/bg1.jpg")
 export const BACKGROUND_FLOW_PHOTOS = [];
 
-// 15 Secret Lock Questions (any answer she types unlocks — all answers are saved for Arosha!)
+// 17 Secret Lock Questions for 17 Years (any answer she types unlocks — all answers are saved for Arosha!)
 export const LOCK_QUESTIONS = [
   "What is the first memory of us that pops into your head?",
   "What nickname of ours makes you smile the most?",
@@ -168,10 +168,12 @@ export const LOCK_QUESTIONS = [
   "What was the hardest moment this year that you're proudest of overcoming?",
   "What is your favorite late-night call memory with me?",
   "If you could relive one day from this year, which day would it be?",
-  "What is one wish you're secretly making for Sweet 17?",
+  "What is one wish you're secretly making for January 1st & Sweet 17?",
   "What's the sweetest thing you remember me telling you?",
   "How did it feel winning the Russian Christmas All-Star dancing competition?",
   "What's one word you'd use to describe your 364 days as Head Prefect?",
+  "What's your favorite speech or stage moment you've ever had?",
+  "What is one dream you want us to chase together next year?",
   "And finally… who is always in your corner, from universe to universe?"
 ];
 
