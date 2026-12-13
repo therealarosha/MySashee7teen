@@ -99,7 +99,10 @@ const POOLS = {
     "./photos/just-her/just-her-12.jpg",
     "./photos/just-her/just-her-13.jpg",
     "./photos/just-her/just-her-14.jpg",
-    "./photos/just-her/just-her-15.jpg"
+    "./photos/just-her/just-her-15.jpg",
+    "./photos/just-her/just-her-16.jpg",
+    "./photos/just-her/just-her-17.jpg",
+    "./photos/just-her/just-her-18.jpg"
   ]),
   meNHer: shuffle([
     "./photos/me-n-her/me-n-her-01.jpg",
