@@ -1,75 +1,95 @@
 import { useMemo } from "react";
 
-function RoseSvg({ size = 20, variant = "rose" }) {
-  if (variant === "petal") {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M12 2C8.2 5.4 6 9.2 6 13.2 6 17.5 8.7 21 12 22c3.3-1 6-4.5 6-8.8C18 9.2 15.8 5.4 12 2z" />
-      </svg>
-    );
-  }
-
-  // Minimalist delicate line-art rose bloom
+/**
+ * Recognizable, delicate romantic rose blossom with layered petals & leaves
+ * rendered in the active universe's minimal two-tone ink color.
+ */
+function RoseBloomSvg({ size = 28 }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox="0 0 36 36"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M12 11.5c1.6 0 2.5-1.1 2.5-2.3 0-1.5-1.3-2.5-2.7-2.5-1.9 0-3.3 1.5-3.3 3.4 0 2.4 2 4.1 4.4 4.1 2.8 0 4.8-2.2 4.8-5 0-3-2.4-5.2-5.7-5.2-3.4 0-6 2.6-6 6 0 3.7 2.8 6.4 6.5 6.4" />
-      <path d="M12 16.4V22" />
-      <path d="M12 19.2c-1.8-.3-3-1.2-3.6-2.4" />
-      <path d="M12 18.4c1.6-.4 2.8-1.2 3.4-2.3" />
+      {/* Outer lush rose petals */}
+      <path
+        d="M18 6.5c-2.6-2.4-7.2-1.8-8.6 1.5-1.3 3.1.4 6.2 2.4 7.7-2.6.9-4.1 3.7-2.9 6.3 1.4 3 5.7 3.7 9.1 2.2 3.4 1.5 7.7.8 9.1-2.2 1.2-2.6-.3-5.4-2.9-6.3 2-1.5 3.7-4.6 2.4-7.7-1.4-3.3-6-3.9-8.6-1.5z"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Mid-layer swirling rose petals */}
+      <path
+        d="M18 10.2c-2.8 0-5 2.1-5 4.8 0 2.9 2.4 5 5.2 5 2.9 0 5-2.2 5-4.9 0-2.5-1.9-4.4-4.3-4.4-2.1 0-3.6 1.5-3.6 3.4 0 1.8 1.4 3 3 3 1.4 0 2.4-1 2.4-2.2 0-1.1-.8-1.8-1.9-1.8"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      {/* Delicate stem & two rose leaves */}
+      <path
+        d="M18 24.4V33.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18 29.2c-3-.3-5.2-1.7-6.3-3.7 2.4-.3 4.8.7 6.3 3.7z"
+        fill="currentColor"
+        fillOpacity="0.25"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18 28.4c3-.3 5.2-1.7 6.3-3.7-2.4-.3-4.8.7-6.3 3.7z"
+        fill="currentColor"
+        fillOpacity="0.25"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 /**
- * Continuous, gentle falling roses & petals across the screen at all times,
+ * Continuous, gentle falling roses across the screen at all times,
  * tinted in the active universe's minimal 2-tone palette.
  */
 export function FallingRoses({ dense = false, className = "" }) {
-  const pieces = useMemo(() => {
-    const count = dense ? 24 : 15;
+  const roses = useMemo(() => {
+    const count = dense ? 24 : 16;
     return Array.from({ length: count }, (_, i) => ({
       id: i,
-      left: `${((i * 17 + 5) % 94) + 3}%`,
-      size: i % 3 === 0 ? 18 + (i % 4) * 4 : 10 + (i % 3) * 4,
-      variant: i % 3 === 0 ? "rose" : "petal",
-      duration: 11 + ((i * 3.7) % 10),
-      delay: -((i * 1.9) % 14),
-      sway: (i % 2 === 0 ? 1 : -1) * (20 + (i % 4) * 12),
-      spin: (i % 2 === 0 ? 1 : -1) * (120 + (i % 3) * 70)
+      left: `${((i * 19 + 4) % 92) + 4}%`,
+      size: 22 + ((i * 5) % 16),
+      duration: 12 + ((i * 3.3) % 10),
+      delay: -((i * 2.1) % 16),
+      sway: (i % 2 === 0 ? 1 : -1) * (22 + (i % 4) * 12),
+      spin: (i % 2 === 0 ? 1 : -1) * (35 + (i % 4) * 20)
     }));
   }, [dense]);
 
   return (
     <div className={`falling-roses-layer ${className}`} aria-hidden="true">
-      {pieces.map((p) => (
+      {roses.map((r) => (
         <span
-          key={p.id}
-          className={`falling-rose-item is-${p.variant}`}
+          key={r.id}
+          className="falling-rose-item"
           style={{
-            left: p.left,
-            animationDuration: `${p.duration}s`,
-            animationDelay: `${p.delay}s`,
-            "--sway": `${p.sway}px`,
-            "--spin": `${p.spin}deg`
+            left: r.left,
+            animationDuration: `${r.duration}s`,
+            animationDelay: `${r.delay}s`,
+            "--sway": `${r.sway}px`,
+            "--spin": `${r.spin}deg`
           }}
         >
-          <RoseSvg size={p.size} variant={p.variant} />
+          <RoseBloomSvg size={r.size} />
         </span>
       ))}
     </div>
