@@ -386,17 +386,17 @@ export function BirthdayCandles() {
     }
     setMicError("");
     if (!navigator.mediaDevices?.getUserMedia) {
-      setMicError("Mic not supported here — click the candles to blow them out ♡");
+      setMicError("Mic not supported in this browser — click the candles to blow them out ♡");
       return;
     }
 
     try {
-      // Disable noiseSuppression & echoCancellation so blowing air isn't filtered out!
+      // Request raw mic input so browser noise cancellation doesn't eat blowing air
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
-          autoGainControl: false
+          autoGainControl: true
         }
       });
       micStreamRef.current = stream;
@@ -410,40 +410,72 @@ export function BirthdayCandles() {
 
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
-      analyser.smoothingTimeConstant = 0.25;
-      source.connect(analyser);
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.2;
 
-      const timeData = new Uint8Array(analyser.fftSize);
+      // Connect through a silent GainNode -> destination so Chromium always pumps audio frames
+      const silentGain = ctx.createGain();
+      silentGain.gain.value = 0;
+      source.connect(analyser);
+      analyser.connect(silentGain);
+      silentGain.connect(ctx.destination);
+
+      const timeData = new Float32Array(analyser.fftSize);
       const freqData = new Uint8Array(analyser.frequencyBinCount);
       setMicActive(true);
+
+      // Auto-calibrate room noise floor for the first 350ms
+      const startTs = performance.now();
+      let baselineSamples = 0;
+      let baselineSum = 0;
+      let baselineRms = 0.008;
       let lastBlow = 0;
 
       const listen = (now) => {
-        analyser.getByteTimeDomainData(timeData);
+        if (!micStreamRef.current) return;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+        analyser.getFloatTimeDomainData(timeData);
         analyser.getByteFrequencyData(freqData);
 
-        // Compute RMS volume from raw waveform
         let sumSq = 0;
+        let peak = 0;
         for (let i = 0; i < timeData.length; i++) {
-          const norm = (timeData[i] - 128) / 128;
-          sumSq += norm * norm;
+          const v = Math.abs(timeData[i]);
+          if (v > peak) peak = v;
+          sumSq += v * v;
         }
         const rms = Math.sqrt(sumSq / timeData.length);
 
-        // Also check low-frequency wind/breath energy (bins 0..24)
+        // Low-to-mid frequency energy (breath / puff lives here)
         let lowSum = 0;
-        for (let i = 0; i < 24; i++) lowSum += freqData[i];
-        const lowAvg = lowSum / 24;
+        for (let i = 0; i < 32; i++) lowSum += freqData[i];
+        const lowAvg = lowSum / 32;
 
-        // Visual breath meter 0..100
-        const meter = Math.min(100, Math.round(Math.max(rms * 550, (lowAvg / 140) * 100)));
+        // First 350ms: calibrate ambient room noise
+        if (now - startTs < 350) {
+          baselineSum += rms;
+          baselineSamples += 1;
+          baselineRms = Math.min(0.04, (baselineSum / baselineSamples) || 0.008);
+          micRafRef.current = requestAnimationFrame(listen);
+          return;
+        }
+
+        // Responsive visual breath bar 0..100
+        const meter = Math.min(
+          100,
+          Math.round(Math.max(peak * 320, rms * 900, (lowAvg / 90) * 100))
+        );
         setBreathLevel(meter);
 
-        // Responsive threshold — gentle puff blows out 1–2 candles at a time
-        if ((rms > 0.045 || lowAvg > 38) && now - lastBlow > 95) {
+        // Sensitive trigger above room baseline (works with gentle laptop blows!)
+        const rmsThreshold = Math.max(0.014, baselineRms * 2.3);
+        const peakThreshold = Math.max(0.045, baselineRms * 5.0);
+        const isBlowing = rms > rmsThreshold || peak > peakThreshold || lowAvg > 24;
+
+        if (isBlowing && now - lastBlow > 85) {
           lastBlow = now;
-          const strength = rms > 0.12 || lowAvg > 90 ? 2 : 1;
+          const strength = peak > 0.16 || lowAvg > 75 ? 3 : peak > 0.09 ? 2 : 1;
           setLitCandles((prev) => {
             const next = [...prev];
             let blown = 0;
@@ -456,12 +488,18 @@ export function BirthdayCandles() {
             return blown > 0 ? next : prev;
           });
         }
+
         micRafRef.current = requestAnimationFrame(listen);
       };
+
       micRafRef.current = requestAnimationFrame(listen);
-    } catch {
+    } catch (err) {
       setMicActive(false);
-      setMicError("Allow mic access to blow — or click the candles directly ♡");
+      setMicError(
+        err?.name === "NotAllowedError"
+          ? "Mic permission was blocked — allow microphone in browser settings, or click the candles ♡"
+          : "Couldn't access mic — click any candle to blow it out ♡"
+      );
     }
   };
 
