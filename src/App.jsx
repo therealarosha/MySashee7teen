@@ -18,7 +18,11 @@ import {
 import { SummaryModal } from "./components/SummaryModal.jsx";
 import { PoemBookModal } from "./components/PoemBookModal.jsx";
 import { HeartLoader } from "./components/HeartLoader.jsx";
-import { UniverseTransition } from "./components/UniverseTransition.jsx";
+import {
+  JUMP_SWITCH_MS,
+  JUMP_TOTAL_MS,
+  UniverseTransition
+} from "./components/UniverseTransition.jsx";
 
 const SLIDE_DURATION_MS = 10000;
 const TOTAL_SLIDES = SLIDE_THEMES.length;
@@ -29,11 +33,14 @@ export default function App() {
   const [isSoundOn, setIsSoundOn] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [jumpKey, setJumpKey] = useState(0);
+  const [jumpState, setJumpState] = useState(null);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isPoemBookOpen, setIsPoemBookOpen] = useState(false);
   const [activePoemIndex, setActivePoemIndex] = useState(0);
   const [clickHearts, setClickHearts] = useState([]);
+
+  const jumpTimersRef = useRef([]);
+  const jumpCounterRef = useRef(0);
 
   const openPoemBook = useCallback((idx = 0) => {
     setIsPaused(true);
@@ -101,16 +108,42 @@ export default function App() {
   const goToSlide = useCallback(
     (nextIdx) => {
       const clamped = Math.max(0, Math.min(nextIdx, TOTAL_SLIDES - 1));
-      if (clamped !== currentIndex) {
-        setJumpKey((k) => k + 1);
-      }
-      elapsedRef.current = 0;
-      setProgressPct(clamped === TOTAL_SLIDES - 1 ? 100 : 0);
-      setCurrentIndex(clamped);
+      if (clamped === currentIndex || jumpState) return;
+
+      jumpTimersRef.current.forEach((t) => clearTimeout(t));
+      jumpTimersRef.current = [];
+
+      jumpCounterRef.current += 1;
+      const targetTheme = SLIDE_THEMES[clamped];
+
+      setJumpState({
+        key: jumpCounterRef.current,
+        targetIndex: clamped,
+        targetName: targetTheme.name
+      });
+
       playChime(clamped);
+
+      const switchTimer = setTimeout(() => {
+        elapsedRef.current = 0;
+        setProgressPct(clamped === TOTAL_SLIDES - 1 ? 100 : 0);
+        setCurrentIndex(clamped);
+      }, JUMP_SWITCH_MS);
+
+      const endTimer = setTimeout(() => {
+        setJumpState(null);
+      }, JUMP_TOTAL_MS);
+
+      jumpTimersRef.current = [switchTimer, endTimer];
     },
-    [currentIndex, playChime]
+    [currentIndex, jumpState, playChime]
   );
+
+  useEffect(() => {
+    return () => {
+      jumpTimersRef.current.forEach((t) => clearTimeout(t));
+    };
+  }, []);
 
   const nextSlide = useCallback(() => {
     if (currentIndex < TOTAL_SLIDES - 1) {
@@ -127,9 +160,9 @@ export default function App() {
     }
   }, [currentIndex, goToSlide]);
 
-  // Gentle auto-play when enabled
+  // Gentle auto-play when enabled (pauses during hyperspace jumps)
   useEffect(() => {
-    if (isPaused || currentIndex >= TOTAL_SLIDES - 1) return;
+    if (isPaused || jumpState || currentIndex >= TOTAL_SLIDES - 1) return;
 
     let rafId;
     let lastTime = performance.now();
@@ -238,11 +271,7 @@ export default function App() {
     >
       {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
 
-      <UniverseTransition
-        jumpKey={jumpKey}
-        universeNumber={currentIndex + 1}
-        universeName={theme.name}
-      />
+      <UniverseTransition jumpState={jumpState} />
 
       <HeartAtmosphere
         clickHearts={clickHearts}
