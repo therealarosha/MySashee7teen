@@ -1612,7 +1612,66 @@ body,
   line-height: 1.5;
 }
 
-/* Universe 16: Flashy Spotlight — THE BEST MEMORY SO FAR IN OUR LIVES */
+/* Universe 16: Super-Fast Spin -> Heart Explosion -> Grand Reveal */
+.best-mem-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.best-mem-intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.best-mem-spinner {
+  width: min(300px, 60vw);
+  aspect-ratio: 4 / 5;
+  padding: 12px 12px 26px;
+  background: var(--polaroid-bg);
+  border-radius: 6px;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+
+.best-mem-spinner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 3px;
+  display: block;
+}
+
+.best-mem-shockwave {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.best-mem-explosion-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.best-mem-burst-heart {
+  position: absolute;
+  color: var(--ink);
+}
+
 .spread-best-memory {
   position: relative;
 }
@@ -3669,7 +3728,66 @@ body,
   line-height: 1.5;
 }
 
-/* Universe 16: Flashy Spotlight — THE BEST MEMORY SO FAR IN OUR LIVES */
+/* Universe 16: Super-Fast Spin -> Heart Explosion -> Grand Reveal */
+.best-mem-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.best-mem-intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.best-mem-spinner {
+  width: min(300px, 60vw);
+  aspect-ratio: 4 / 5;
+  padding: 12px 12px 26px;
+  background: var(--polaroid-bg);
+  border-radius: 6px;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+
+.best-mem-spinner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 3px;
+  display: block;
+}
+
+.best-mem-shockwave {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.best-mem-explosion-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.best-mem-burst-heart {
+  position: absolute;
+  color: var(--ink);
+}
+
 .spread-best-memory {
   position: relative;
 }

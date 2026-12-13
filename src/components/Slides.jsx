@@ -1231,131 +1231,208 @@ export function OurWorldSlide({ data }) {
   );
 }
 
-const BEST_MEM_SPARKS = Array.from({ length: 24 }, (_, i) => {
-  const angle = (i / 24) * Math.PI * 2;
-  const dist = 165 + (i % 4) * 58;
+const BEST_MEM_EXPLOSION = Array.from({ length: 48 }, (_, i) => {
+  const wave = i % 3;
+  const angle = (i / 48) * Math.PI * 2 + wave * 0.19;
+  const dist =
+    wave === 0
+      ? 130 + (i % 5) * 34
+      : wave === 1
+        ? 270 + (i % 6) * 48
+        : 430 + (i % 7) * 65;
   return {
     id: i,
     x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist * 0.85,
-    size: 10 + (i % 3) * 5,
-    outline: i % 2 === 1,
-    delay: 0.18 + (i % 5) * 0.05
+    y: Math.sin(angle) * dist * 0.72,
+    size: 12 + (i % 4) * 7,
+    outline: i % 3 === 1,
+    delay: wave * 0.045,
+    rot: (i % 2 === 0 ? 1 : -1) * (20 + (i % 6) * 24)
   };
 });
 
-/* 16. Maroon & White — Flashy Spotlight: THE BEST MEMORY SO FAR IN OUR LIVES (IMG_5779) */
+/* 16. Maroon & White — Super-Fast Spin -> Heart Explosion -> Grand Reveal (IMG_5779) */
 export function BestMemorySlide({ data }) {
   const s = data.bestMemory;
+  const [stage, setStage] = useState("spinning"); // spinning -> exploding -> revealed
+  const [runId, setRunId] = useState(0);
+
+  useEffect(() => {
+    setStage("spinning");
+    const t1 = setTimeout(() => setStage("exploding"), 1350);
+    const t2 = setTimeout(() => setStage("revealed"), 1950);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [runId]);
+
+  const replaySequence = (e) => {
+    e.stopPropagation();
+    setRunId((n) => n + 1);
+  };
+
   return (
-    <div className="spread spread-best-memory">
-      {/* Camera flash burst on entrance */}
-      <motion.div
-        className="best-mem-flash"
-        initial={{ opacity: 0.92 }}
-        animate={{ opacity: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut" }}
-        aria-hidden="true"
-      />
+    <div className="best-mem-stage" key={runId}>
+      {/* PHASE 1 & 2: Centered Super-Fast Spinning Photo -> Explodes into 48 Hearts */}
+      <AnimatePresence>
+        {stage !== "revealed" && (
+          <motion.div
+            className="best-mem-intro-layer"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            {stage === "spinning" && (
+              <motion.div
+                className="best-mem-spinner"
+                initial={{ scale: 0.45, rotate: 0, opacity: 0.9 }}
+                animate={{
+                  scale: [0.45, 0.85, 1.05, 1.18],
+                  rotate: [0, 360, 1260, 2520],
+                  opacity: [0.9, 1, 1, 1]
+                }}
+                transition={{
+                  duration: 1.35,
+                  times: [0, 0.35, 0.72, 1],
+                  ease: [0.55, 0.05, 0.85, 0.1]
+                }}
+              >
+                <img src={s.photo.src} alt={s.photo.caption} />
+              </motion.div>
+            )}
 
-      <div className="spread-text">
-        <motion.div
-          className="kicker best-mem-kicker"
-          initial={{ opacity: 0, x: -24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, delay: 0.15 }}
-        >
-          <Sparkles size={13} />
-          <span>{s.kicker}</span>
-          <Sparkles size={13} />
-        </motion.div>
+            {stage === "exploding" && (
+              <>
+                <motion.div
+                  className="best-mem-flash"
+                  initial={{ opacity: 0.92 }}
+                  animate={{ opacity: 0 }}
+                  transition={{ duration: 0.65, ease: "easeOut" }}
+                  aria-hidden="true"
+                />
+                <motion.span
+                  className="best-mem-shockwave"
+                  initial={{ scale: 0.25, opacity: 0.9 }}
+                  animate={{ scale: 6, opacity: 0 }}
+                  transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                  aria-hidden="true"
+                />
+                <div className="best-mem-explosion-center" aria-hidden="true">
+                  {BEST_MEM_EXPLOSION.map((h) => (
+                    <motion.span
+                      key={h.id}
+                      className="best-mem-burst-heart"
+                      initial={{ opacity: 1, scale: 0.2, x: 0, y: 0, rotate: 0 }}
+                      animate={{
+                        opacity: [1, 1, 0],
+                        scale: [0.25, 1.35, 0.85],
+                        x: h.x,
+                        y: h.y,
+                        rotate: h.rot
+                      }}
+                      transition={{
+                        duration: 0.95,
+                        delay: h.delay,
+                        ease: [0.16, 1, 0.3, 1]
+                      }}
+                    >
+                      <HeartSvg size={h.size} outline={h.outline} />
+                    </motion.span>
+                  ))}
+                </div>
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-        <motion.h2
-          className="display-title best-mem-title"
-          initial={{ opacity: 0, scale: 1.18, y: 18 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 170, damping: 16, delay: 0.2 }}
-        >
-          {s.title}
-        </motion.h2>
-
-        <motion.p
-          className="handwritten-lead"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.42 }}
-        >
-          {s.handwritten}
-        </motion.p>
-
-        <HeartDivider delay={0.5} />
-
-        <motion.p
-          className="body-note"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.56 }}
-        >
-          {s.note}
-        </motion.p>
-      </div>
-
-      <div className="spread-visual best-mem-visual">
-        {/* Rotating starburst halo behind the hero photo */}
-        <div className="best-mem-starburst" aria-hidden="true" />
-
-        {/* Pulsing spotlight ring */}
-        <motion.div
-          className="best-mem-ring"
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: [0.95, 1.06, 0.95], opacity: [0.35, 0.75, 0.35] }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-          aria-hidden="true"
-        />
-
-        {/* Radiant burst of sparkling hearts */}
-        <div className="best-mem-sparks" aria-hidden="true">
-          {BEST_MEM_SPARKS.map((sp) => (
-            <motion.span
-              key={sp.id}
-              className="best-mem-spark"
-              initial={{ opacity: 0, scale: 0.2, x: 0, y: 0 }}
-              animate={{
-                opacity: [0, 1, 0],
-                scale: [0.2, 1.25, 0.7],
-                x: sp.x,
-                y: sp.y
-              }}
-              transition={{
-                duration: 1.5,
-                delay: sp.delay,
-                ease: [0.16, 1, 0.3, 1]
-              }}
+      {/* PHASE 3: Grand Reveal of BOTH the Image & THE BEST MEMORY SO FAR IN OUR LIVES */}
+      {stage === "revealed" && (
+        <div className="spread spread-best-memory">
+          <div className="spread-text">
+            <motion.div
+              className="kicker best-mem-kicker"
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
             >
-              <HeartSvg size={sp.size} outline={sp.outline} />
-            </motion.span>
-          ))}
-        </div>
+              <Sparkles size={13} />
+              <span>{s.kicker}</span>
+              <Sparkles size={13} />
+            </motion.div>
 
-        {/* Hero Photo Frame with dramatic spring drop + light shimmer */}
-        <motion.div
-          className="best-mem-frame-wrap"
-          initial={{ opacity: 0, scale: 0.72, rotate: -6 }}
-          animate={{ opacity: 1, scale: 1, rotate: -1.2 }}
-          transition={{ type: "spring", stiffness: 150, damping: 14, delay: 0.22 }}
-        >
-          <PhotoFrame
-            src={s.photo.src}
-            caption={s.photo.caption}
-            date={s.photo.date}
-            aspect="portrait"
-            tilt={0}
-            delay={0}
-            className="best-mem-hero-photo"
-          />
-          <span className="best-mem-shimmer" aria-hidden="true" />
-        </motion.div>
-      </div>
+            <motion.h2
+              className="display-title best-mem-title"
+              initial={{ opacity: 0, scale: 1.22, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 165, damping: 15, delay: 0.14 }}
+            >
+              {s.title}
+            </motion.h2>
+
+            <motion.p
+              className="handwritten-lead"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.34 }}
+            >
+              {s.handwritten}
+            </motion.p>
+
+            <HeartDivider delay={0.42} />
+
+            <motion.p
+              className="body-note"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.48 }}
+            >
+              {s.note}
+            </motion.p>
+
+            <motion.button
+              type="button"
+              className="outline-cta"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.65 }}
+              onClick={replaySequence}
+            >
+              <RotateCcw size={14} />
+              <span>replay reveal</span>
+            </motion.button>
+          </div>
+
+          <div className="spread-visual best-mem-visual">
+            <div className="best-mem-starburst" aria-hidden="true" />
+            <motion.div
+              className="best-mem-ring"
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: [0.95, 1.06, 0.95], opacity: [0.35, 0.75, 0.35] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              aria-hidden="true"
+            />
+            <motion.div
+              className="best-mem-frame-wrap"
+              initial={{ opacity: 0, scale: 0.55, rotate: -10 }}
+              animate={{ opacity: 1, scale: 1, rotate: -1.2 }}
+              transition={{ type: "spring", stiffness: 155, damping: 14, delay: 0.1 }}
+            >
+              <PhotoFrame
+                src={s.photo.src}
+                caption={s.photo.caption}
+                date={s.photo.date}
+                aspect="portrait"
+                tilt={0}
+                delay={0}
+                className="best-mem-hero-photo"
+              />
+              <span className="best-mem-shimmer" aria-hidden="true" />
+            </motion.div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
