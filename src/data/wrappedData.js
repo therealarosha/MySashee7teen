@@ -153,8 +153,15 @@ export const SLIDE_THEMES = [
 // so Sashee's 15 lock answers are sent directly to you automatically!
 export const ANSWERS_WEBHOOK_URL = null;
 
-// Drop background-looping photo paths here later (e.g. "./photos/bg1.jpg")
-export const BACKGROUND_FLOW_PHOTOS = [];
+// Flowing background memories (clickable to enlarge!)
+export const BACKGROUND_FLOW_PHOTOS = [
+  { src: "./photos/baby/baby-01.jpg", caption: "tiny sashee ♡", date: "little sashee" },
+  { src: "./photos/baby/baby-02.jpg", caption: "cutest smile ever", date: "little sashee" },
+  { src: "./photos/baby/baby-03.avif", caption: "little sunshine", date: "little sashee" },
+  { src: "./photos/baby/baby-04.avif", caption: "my heart can't handle this", date: "little sashee" },
+  { src: "./photos/baby/baby-05.avif", caption: "born iconic", date: "little sashee" },
+  { src: "./photos/baby/baby-06.avif", caption: "from tiny to sweet 17", date: "little sashee" }
+];
 
 // 17 Secret Lock Questions for 17 Years (any answer she types unlocks — all answers are saved for Arosha!)
 export const LOCK_QUESTIONS = [
@@ -211,12 +218,12 @@ export const WRAPPED_DATA = {
     note: "Look how far this tiny, bright-eyed little girl has come. Every adorable laugh, every chubby-cheeked smile, every tiny step led right to the extraordinary 17-year-old you are today.",
     signature: "— still my babygirl ♡",
     photos: [
-      { src: null, caption: "tiny sashee ♡", date: "baby 01" },
-      { src: null, caption: "cutest smile ever", date: "baby 02" },
-      { src: null, caption: "little sunshine", date: "baby 03" },
-      { src: null, caption: "my heart can't handle this", date: "baby 04" },
-      { src: null, caption: "born iconic", date: "baby 05" },
-      { src: null, caption: "from tiny to sweet 17", date: "baby 06" }
+      { src: "./photos/baby/baby-01.jpg", caption: "tiny sashee ♡", date: "baby 01" },
+      { src: "./photos/baby/baby-02.jpg", caption: "cutest smile ever", date: "baby 02" },
+      { src: "./photos/baby/baby-03.avif", caption: "little sunshine", date: "baby 03" },
+      { src: "./photos/baby/baby-04.avif", caption: "my heart can't handle this", date: "baby 04" },
+      { src: "./photos/baby/baby-05.avif", caption: "born iconic", date: "baby 05" },
+      { src: "./photos/baby/baby-06.avif", caption: "from tiny to sweet 17", date: "baby 06" }
     ]
   },
 
