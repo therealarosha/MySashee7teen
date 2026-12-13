@@ -130,22 +130,23 @@ const BASE_PALETTES = {
 };
 
 export const SLIDE_THEMES = [
-  { ...BASE_PALETTES.navyWhite, id: "u1-navy-white" },
-  { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },       // Baby Sashee Scrapbook
-  { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },       // Dance Champion
-  { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // Head Prefect (Light Blue & White)
-  { ...BASE_PALETTES.brownLight, id: "u5-brown-light" },         // Incredible Speaker
-  { ...BASE_PALETTES.pinkWhite, id: "u6-pink-white" },           // Us, By The Numbers
-  { ...BASE_PALETTES.maroonBlack, id: "u7-maroon-black" },       // Infinite Reasons I Love You
-  { ...BASE_PALETTES.oliveWhite, id: "u8-olive-white" },         // 3D Poetry Book Spread
-  { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },         // Poetry Stats
-  { ...BASE_PALETTES.maroonBeige, id: "u10-maroon-beige" },      // Overflowing Heart Scales
-  { ...BASE_PALETTES.lightBlueWhite, id: "u11-lightblue-white" },// Little Snapshots
-  { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },          // Soundtrack
-  { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },      // Dream Night
-  { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },        // Promises
-  { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // Seventeen Years of Being You
-  { ...BASE_PALETTES.lightBlueWhite, id: "u16-lightblue-white" } // Happy 17th Finale
+  { ...BASE_PALETTES.navyWhite, id: "u1-navy-white" },           // 01: Jan 1st Cover
+  { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },       // 02: Baby Sashee Scrapbook
+  { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },       // 03: Dance Champion
+  { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // 04: Head Prefect (Light Blue & White)
+  { ...BASE_PALETTES.brownLight, id: "u5-brown-light" },         // 05: Incredible Speaker
+  { ...BASE_PALETTES.pinkWhite, id: "u6-pink-white" },           // 06: Us, By The Numbers
+  { ...BASE_PALETTES.maroonBlack, id: "u7-maroon-black" },       // 07: Infinite Reasons I Love You
+  { ...BASE_PALETTES.oliveWhite, id: "u8-olive-white" },         // 08: 3D Poetry Book Spread
+  { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },         // 09: Poetry Stats
+  { ...BASE_PALETTES.maroonBeige, id: "u10-maroon-beige" },      // 10: Overflowing Heart Scales
+  { ...BASE_PALETTES.lightBlueWhite, id: "u11-lightblue-white" },// 11: Little Snapshots
+  { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },          // 12: Soundtrack
+  { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },      // 13: Dream Night
+  { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },        // 14: Promises
+  { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // 15: Friends' Wishes Wall
+  { ...BASE_PALETTES.brownLight, id: "u16-brown-light" },        // 16: Seventeen Years of Being You
+  { ...BASE_PALETTES.lightBlueWhite, id: "u17-lightblue-white" } // 17: Jan 1st Happy 17th Finale
 ];
 
 // Optional: paste a free Formspree / Web3Forms / Discord webhook URL here
@@ -178,24 +179,25 @@ export const WRAPPED_DATA = {
   recipientName: "Sashee",
   nickname: "babygirl",
   age: 17,
-  year: "2026",
-  brandLabel: "for sashee — sweet 17",
+  birthdayDate: "January 1st",
+  year: "2027",
+  brandLabel: "jan 1st · for sashee — sweet 17",
 
-  // Universe 1: Navy Blue & White — Cover Split
+  // Universe 1: Navy Blue & White — Jan 1st New Year's Day Birthday Cover
   cover: {
-    kicker: "made with all my love",
+    kicker: "january 1st · 12:00 am · sweet 17",
     title: "Sashee's\nSweet 17th",
-    handwritten: "from universe to universe, my universe is always my Sashee ♡",
-    note: "Every universe here is dressed in your favorite colors, filled with my favorite memories of you, and wrapped with all the love I hold for you.",
-    cta: "enter our universes",
+    handwritten: "while the whole world counts down to a new year, my whole world celebrates you ♡",
+    note: "17 universes for your 17th birthday — every single one dressed in your favorite colors, filled with your memories, and poured with all the love I hold for you.",
+    cta: "enter your 17 universes",
     heroPhoto: {
       src: null,
-      caption: "my favorite girl ♡",
-      date: "sweet 17"
+      caption: "my jan 1st star ♡",
+      date: "01 · 01"
     },
     miniPhoto: {
       src: null,
-      caption: "always glowing"
+      caption: "sweet 17"
     }
   },
 
@@ -427,14 +429,42 @@ Arosha ♥️`,
     ]
   },
 
-  // Universe 12: Light Blue & White — Finale Letter + 4-Photo Strip
+  // Universe 15: Pink & White — Wishes From People Who Love You (Friends Wall)
+  friendWishes: {
+    kicker: "from the people who adore you",
+    title: "Wishes for\nJanuary 1st",
+    handwritten: "a little surprise from the friends who love you most ♡",
+    note: "Every friend's message and photo you collect from your private submission form will live right here as a scrollable keepsake wall.",
+    wishes: [
+      {
+        name: "Friend #01",
+        relation: "sample wish slot",
+        message: "Happy 17th birthday, Sashee!! Wishing you the happiest New Year's Day birthday filled with endless laughter, love, and success ♡",
+        photo: null
+      },
+      {
+        name: "Friend #02",
+        relation: "sample wish slot",
+        message: "From dancing on stage to being the most resilient Head Prefect — you inspire all of us every single day. Happy Sweet 17!",
+        photo: null
+      },
+      {
+        name: "Friend #03",
+        relation: "sample wish slot",
+        message: "Here's to 17 years of your iconic smile and kindest heart! So grateful to have you in our lives ♡",
+        photo: null
+      }
+    ]
+  },
+
+  // Universe 17: Light Blue & White — Jan 1st Finale Letter + 4-Photo Strip
   finale: {
-    kicker: "happy 17th birthday",
+    kicker: "january 1st · happy 17th birthday",
     title: "To my dearest\nSashee ♡",
-    handwritten: "happy sweet seventeen, my babygirl.",
+    handwritten: "happy new year & happy sweet seventeen, my babygirl.",
     letter:
-      "Happy 17th birthday, my love. Watching you grow into the kind, beautiful, radiant person you are is my favorite thing in this world. I hope this year wraps you in gentle mornings, loud laughs, big dreams coming true, and endless happiness. From universe to universe, my universe is always my Sashee.",
-    signature: "All my love, always ♡",
+      "Happy 17th birthday, my love. While the whole world celebrates the start of a new year on January 1st, my whole world celebrates the day you were born. Watching you grow into the kind, resilient, radiant person you are is my favorite thing in this world. From universe to universe, my universe is always my Sashee.",
+    signature: "All my love, always — Arosha ♡",
     photos: [
       { src: null, caption: "forever" },
       { src: null, caption: "my" },

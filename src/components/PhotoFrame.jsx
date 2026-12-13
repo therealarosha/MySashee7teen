@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { usePhotoLightbox } from "../context/PhotoModalContext.jsx";
 
 export function PhotoFrame({
   src,
@@ -10,9 +11,11 @@ export function PhotoFrame({
   delay = 0.2,
   className = ""
 }) {
+  const { openPhoto } = usePhotoLightbox();
+
   return (
     <motion.figure
-      className={`photo-frame photo-${aspect} ${className}`}
+      className={`photo-frame photo-${aspect} is-clickable ${className}`}
       initial={{ opacity: 0, y: 26, rotate: tilt * 1.5 }}
       animate={{
         opacity: 1,
@@ -23,8 +26,15 @@ export function PhotoFrame({
       whileHover={{
         y: -6,
         rotate: 0,
-        transition: { duration: 0.35, ease: "easeOut" }
+        scale: 1.02,
+        transition: { duration: 0.3, ease: "easeOut" }
       }}
+      whileTap={{ scale: 0.98 }}
+      onClick={(e) => {
+        e.stopPropagation();
+        openPhoto({ src, caption, date });
+      }}
+      title="Click to enlarge ♡"
     >
       <div className="photo-tape" aria-hidden="true" />
       <div className="photo-window">

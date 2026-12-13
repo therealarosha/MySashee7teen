@@ -33,7 +33,7 @@ export function SummaryModal({ isOpen, data, onClose }) {
 
             <div className="modal-kicker">
               <HeartSvg size={12} />
-              <span>keepsake card · sweet {data.age}</span>
+              <span>january 1st · sweet {data.age} keepsake</span>
               <HeartSvg size={12} />
             </div>
 

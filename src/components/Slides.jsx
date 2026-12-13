@@ -148,13 +148,49 @@ function OverflowHeartScale({ label, delay = 0.35 }) {
   );
 }
 
-/* 1. Navy Blue & White — Cover Split */
+/* Jan 1st Midnight Countdown / Celebration Pill */
+function JanFirstPill() {
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const compute = () => {
+      const now = new Date();
+      // Target next Jan 1st 00:00:00 (or celebrate if it's Jan 1st!)
+      if (now.getMonth() === 0 && now.getDate() === 1) {
+        setLabel("january 1st · happy sweet 17th & happy new year ♡");
+        return;
+      }
+      const nextJan1 = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+      const diff = Math.max(0, nextJan1.getTime() - now.getTime());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      setLabel(
+        `jan 1st countdown · ${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`
+      );
+    };
+    compute();
+    const id = setInterval(compute, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <motion.div className="jan-first-pill" {...softRise(0.02)}>
+      <Sparkles size={12} />
+      <span>{label}</span>
+    </motion.div>
+  );
+}
+
+/* 1. Navy Blue & White — Jan 1st Cover Split */
 export function CoverSlide({ data, onStart }) {
   const c = data.cover;
   return (
     <div className="spread spread-cover">
       <div className="spread-text">
-        <motion.div className="kicker" {...softRise(0.06)}>
+        <JanFirstPill />
+        <motion.div className="kicker" {...softRise(0.08)}>
           <HeartSvg size={11} />
           <span>{c.kicker}</span>
         </motion.div>
@@ -1137,6 +1173,59 @@ export function SoundtrackSlide({ data, isPaused }) {
           className="duo-secondary"
         />
       </div>
+    </div>
+  );
+}
+
+/* 15. Pink & White — Wishes From People Who Love You (Friends Wall) */
+export function FriendWishesSlide({ data }) {
+  const s = data.friendWishes;
+  return (
+    <div className="spread spread-wishes">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note" {...softRise(0.34)}>
+          {s.note}
+        </motion.p>
+      </div>
+
+      <motion.div
+        className="wishes-wall-panel"
+        {...softRise(0.24)}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="wishes-wall-scroll">
+          {s.wishes.map((w, i) => (
+            <div className="wish-card" key={`${w.name}-${i}`}>
+              <div className="wish-card-body">
+                <div className="wish-card-head">
+                  <span className="wish-author">{w.name}</span>
+                  <span className="wish-relation">{w.relation}</span>
+                </div>
+                <p className="wish-message">“{w.message}”</p>
+              </div>
+              <PhotoFrame
+                src={w.photo}
+                caption={w.name}
+                aspect="square"
+                tilt={i % 2 === 0 ? -2 : 2}
+                delay={0.25 + i * 0.08}
+                className="wish-photo-thumb"
+              />
+            </div>
+          ))}
+        </div>
+      </motion.div>
     </div>
   );
 }

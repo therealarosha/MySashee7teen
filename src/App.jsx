@@ -9,8 +9,11 @@ import {
   WRAPPED_DATA
 } from "./data/wrappedData.js";
 import { HeartAtmosphere, HeartSvg } from "./components/HeartAtmosphere.jsx";
+import { FallingRoses } from "./components/FallingRoses.jsx";
 import { HeartCursor } from "./components/HeartCursor.jsx";
 import { AmbientPhotoFlow } from "./components/AmbientPhotoFlow.jsx";
+import { PhotoLightbox } from "./components/PhotoLightbox.jsx";
+import { PhotoModalContext } from "./context/PhotoModalContext.jsx";
 import {
   AnswersViewerModal,
   loadSavedAnswers,
@@ -25,6 +28,7 @@ import {
   DreamNightSlide,
   EssenceSlide,
   FinaleSlide,
+  FriendWishesSlide,
   GallerySlide,
   HeadPrefectSlide,
   InfiniteLoveSlide,
@@ -66,6 +70,7 @@ export default function App() {
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isPoemBookOpen, setIsPoemBookOpen] = useState(false);
   const [activePoemIndex, setActivePoemIndex] = useState(0);
+  const [enlargedPhoto, setEnlargedPhoto] = useState(null);
   const [clickHearts, setClickHearts] = useState([]);
 
   const jumpTimersRef = useRef([]);
@@ -234,6 +239,7 @@ export default function App() {
         setIsSummaryOpen(false);
         setIsPoemBookOpen(false);
         setIsAnswersVaultOpen(false);
+        setEnlargedPhoto(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -282,8 +288,10 @@ export default function App() {
       case 13:
         return <PromisesSlide data={WRAPPED_DATA} />;
       case 14:
-        return <ChapterOneSlide data={WRAPPED_DATA} />;
+        return <FriendWishesSlide data={WRAPPED_DATA} />;
       case 15:
+        return <ChapterOneSlide data={WRAPPED_DATA} />;
+      case 16:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}
@@ -300,47 +308,50 @@ export default function App() {
   };
 
   return (
-    <div
-      className="canvas-root"
-      style={themeVars}
-      onClick={(e) => spawnClickHearts(e.clientX, e.clientY)}
-      onTouchStart={(e) => {
-        touchStartXRef.current = e.changedTouches[0].screenX;
-      }}
-      onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].screenX - touchStartXRef.current;
-        if (Math.abs(dx) > 48) {
-          if (dx < 0) nextSlide();
-          else prevSlide();
-        }
-      }}
-    >
-      <HeartCursor />
+    <PhotoModalContext.Provider value={{ openPhoto: (p) => setEnlargedPhoto(p) }}>
+      <div
+        className="canvas-root"
+        style={themeVars}
+        onClick={(e) => spawnClickHearts(e.clientX, e.clientY)}
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.changedTouches[0].screenX;
+        }}
+        onTouchEnd={(e) => {
+          const dx = e.changedTouches[0].screenX - touchStartXRef.current;
+          if (Math.abs(dx) > 48) {
+            if (dx < 0) nextSlide();
+            else prevSlide();
+          }
+        }}
+      >
+        <HeartCursor />
 
-      {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
+        {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
 
-      <AnimatePresence>
-        {!isLoading && isLocked && (
-          <SecretLockScreen
-            questions={LOCK_QUESTIONS}
-            webhookUrl={ANSWERS_WEBHOOK_URL}
-            onUnlock={(answers) => {
-              setSavedAnswers(answers);
-              setIsLocked(false);
-            }}
-            onSkipPreview={() => setIsLocked(false)}
-          />
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {!isLoading && isLocked && (
+            <SecretLockScreen
+              questions={LOCK_QUESTIONS}
+              webhookUrl={ANSWERS_WEBHOOK_URL}
+              onUnlock={(answers) => {
+                setSavedAnswers(answers);
+                setIsLocked(false);
+              }}
+              onSkipPreview={() => setIsLocked(false)}
+            />
+          )}
+        </AnimatePresence>
 
-      <UniverseTransition jumpState={jumpState} />
+        <UniverseTransition jumpState={jumpState} />
 
-      <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />
+        <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />
 
-      <HeartAtmosphere
-        clickHearts={clickHearts}
-        extraDense={currentIndex === TOTAL_SLIDES - 1}
-      />
+        <FallingRoses />
+
+        <HeartAtmosphere
+          clickHearts={clickHearts}
+          extraDense={currentIndex === TOTAL_SLIDES - 1}
+        />
 
       <TopBar
         total={TOTAL_SLIDES}
@@ -441,11 +452,17 @@ export default function App() {
         onClose={() => setIsPoemBookOpen(false)}
       />
 
-      <AnswersViewerModal
-        isOpen={isAnswersVaultOpen}
-        answers={savedAnswers}
-        onClose={() => setIsAnswersVaultOpen(false)}
-      />
-    </div>
+        <AnswersViewerModal
+          isOpen={isAnswersVaultOpen}
+          answers={savedAnswers}
+          onClose={() => setIsAnswersVaultOpen(false)}
+        />
+
+        <PhotoLightbox
+          photo={enlargedPhoto}
+          onClose={() => setEnlargedPhoto(null)}
+        />
+      </div>
+    </PhotoModalContext.Provider>
   );
 }
