@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, Flame, Heart, Image, Mail, Sparkles } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
@@ -104,6 +104,13 @@ export function TourTeaserOverlay({ onBegin }) {
 export function BabyPrinceGuide({ universeIndex }) {
   const [open, setOpen] = useState(true);
   const whisper = PRINCE_WHISPERS[universeIndex] || PRINCE_WHISPERS[0];
+
+  // Show whisper on each new universe, then tuck away gently after 6.5s so view stays unobstructed
+  useEffect(() => {
+    setOpen(true);
+    const t = setTimeout(() => setOpen(false), 6500);
+    return () => clearTimeout(t);
+  }, [universeIndex]);
 
   return (
     <div
