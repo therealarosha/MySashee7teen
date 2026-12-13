@@ -5,6 +5,7 @@ import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
 import { getUniqueReason } from "../data/loveReasons.js";
+import { SONGS } from "../data/songs.js";
 
 const softRise = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -1114,9 +1115,17 @@ export function EssenceSlide({ data }) {
   );
 }
 
-/* 8. Dark Brown & White — Soundtrack + Photo Split */
-export function SoundtrackSlide({ data, isPaused }) {
+/* 12. Navy Blue & White — Soundtrack Vinyl Jukebox (Her #1 Favorite: Naadagam Geeya!) */
+export function SoundtrackSlide({
+  data,
+  isSoundOn,
+  currentSong,
+  onSelectSong,
+  onToggleSound
+}) {
   const s = data.soundtrack;
+  const activeSong = currentSong || SONGS[0];
+
   return (
     <div className="spread">
       <div className="spread-text">
@@ -1131,28 +1140,61 @@ export function SoundtrackSlide({ data, isPaused }) {
           {s.handwritten}
         </motion.p>
 
-        <motion.div className="vinyl-minimal-card" {...softRise(0.32)}>
-          <div className={`minimal-disc ${isPaused ? "paused" : ""}`}>
+        <motion.div
+          className="vinyl-minimal-card is-clickable"
+          {...softRise(0.3)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSound?.();
+          }}
+          title={isSoundOn ? "Click to pause music" : "Click to play music"}
+        >
+          <div className={`minimal-disc ${!isSoundOn ? "paused" : ""}`}>
             <div className="minimal-disc-ring" />
             <div className="minimal-disc-center">
               <HeartSvg size={16} />
             </div>
           </div>
           <div className="vinyl-meta">
-            <div className="vinyl-song">{s.songTitle}</div>
-            <div className="vinyl-artist">{s.artist}</div>
+            <div className="vinyl-song">{activeSong.title}</div>
+            <div className="vinyl-artist">{activeSong.artist}</div>
             <div className="minimal-eq" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
+              <span className={!isSoundOn ? "paused" : ""} />
+              <span className={!isSoundOn ? "paused" : ""} />
+              <span className={!isSoundOn ? "paused" : ""} />
+              <span className={!isSoundOn ? "paused" : ""} />
             </div>
           </div>
         </motion.div>
 
-        <motion.p className="serif-quote" {...softRise(0.42)}>
-          {s.quote}
-        </motion.p>
+        <motion.div
+          className="jukebox-list"
+          {...softRise(0.38)}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {SONGS.map((song, idx) => {
+            const isCurrent = activeSong.id === song.id;
+            return (
+              <button
+                key={song.id}
+                type="button"
+                className={`jukebox-track ${isCurrent ? "is-active" : ""}`}
+                onClick={() => onSelectSong?.(song.id)}
+              >
+                <span className="jukebox-num">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="jukebox-title">
+                  {song.shortTitle}
+                  {song.isFavorite && " · #1 favorite ♡"}
+                </span>
+                <span className="jukebox-play-tag">
+                  {isCurrent && isSoundOn ? "playing ♪" : "play best part"}
+                </span>
+              </button>
+            );
+          })}
+        </motion.div>
       </div>
 
       <div className="spread-visual visual-duo">

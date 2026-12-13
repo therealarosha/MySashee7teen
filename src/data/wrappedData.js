@@ -397,21 +397,21 @@ Arosha ♥️`,
     ]
   },
 
-  // Universe 10: Navy Blue & White — Soundtrack + Photo Split
+  // Universe 12: Navy Blue & White — Soundtrack + Photo Split (Her #1 Favorite: Naadagam Geeya!)
   soundtrack: {
-    kicker: "our soundtrack",
-    title: "The song that\nreminds me\nof you",
-    handwritten: "every time it plays, i think of your smile ♡",
-    songTitle: "Your Favorite Song Here",
-    artist: "Artist Name — Sweet 17 Edition",
-    quote: "“Every little lyric feels like it was written about the way you make my heart feel.”",
+    kicker: "her #1 favorite · our soundtrack",
+    title: "Naadagam\nGeeya",
+    handwritten: "your all-time favorite — and every song that feels like us ♡",
+    songTitle: "Naadagam Geeya (නාඩගම් ගීය)",
+    artist: "Ridma Weerawardena ft. Charitha Attalage",
+    quote: "“Every note feels like a memory of you — tap any track below to jump straight to its best part.”",
     albumPhoto: {
       src: null,
-      caption: "on repeat forever"
+      caption: "her favorite song ♡"
     },
     sidePhoto: {
       src: null,
-      caption: "my favorite memory"
+      caption: "on repeat forever"
     }
   },
 

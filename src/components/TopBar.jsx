@@ -1,4 +1,4 @@
-import { BookOpen, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { POEM_STATS } from "../data/poems.js";
 
@@ -10,9 +10,11 @@ export function TopBar({
   themeName,
   isPaused,
   isSoundOn,
+  currentSong,
   onSelectSlide,
   onTogglePause,
   onToggleSound,
+  onNextSong,
   onOpenPoems,
   onOpenAnswersVault
 }) {
@@ -58,6 +60,25 @@ export function TopBar({
           <span className="palette-tag" title="Current two-tone universe">
             universe {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {themeName}
           </span>
+          {currentSong && (
+            <button
+              type="button"
+              className={`now-playing-pill ${isSoundOn ? "is-playing" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isSoundOn) onToggleSound();
+                else onNextSong?.();
+              }}
+              title={
+                isSoundOn
+                  ? `Playing: ${currentSong.title} (click for next song)`
+                  : `Click to play ${currentSong.title}`
+              }
+            >
+              <Music size={12} />
+              <span>{currentSong.shortTitle}</span>
+            </button>
+          )}
           <button
             type="button"
             className="poems-pill-btn"

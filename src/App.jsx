@@ -8,6 +8,7 @@ import {
   SLIDE_THEMES,
   WRAPPED_DATA
 } from "./data/wrappedData.js";
+import { getSongById, SONGS, UNIVERSE_SONG_MAP } from "./data/songs.js";
 import { HeartAtmosphere, HeartSvg } from "./components/HeartAtmosphere.jsx";
 import { FallingRoses } from "./components/FallingRoses.jsx";
 import { HeartCursor } from "./components/HeartCursor.jsx";
@@ -55,6 +56,7 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(true); // Unhurried by default so she can read at her own pace
   const [isSoundOn, setIsSoundOn] = useState(false);
+  const [currentSongId, setCurrentSongId] = useState(UNIVERSE_SONG_MAP[0]);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLocked, setIsLocked] = useState(true);
@@ -83,41 +85,147 @@ export default function App() {
   }, []);
 
   const elapsedRef = useRef(0);
-  const audioCtxRef = useRef(null);
+  const audioRef = useRef(null);
+  const fadeIntervalRef = useRef(null);
+  const loadedSongIdRef = useRef(null);
   const heartIdRef = useRef(0);
   const touchStartXRef = useRef(0);
 
   const theme = SLIDE_THEMES[currentIndex];
+  const currentSong = getSongById(currentSongId);
 
-  const playChime = useCallback(
-    (slideIdx) => {
-      if (!isSoundOn) return;
-      try {
-        if (!audioCtxRef.current) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          audioCtxRef.current = new AudioCtx();
+  // Smooth HTML5 audio cross-fade to the best part (`startTime`) of any song
+  const playTrackBestPart = useCallback((songId) => {
+    const song = getSongById(songId);
+    if (!audioRef.current) {
+      const el = new Audio();
+      el.preload = "auto";
+      el.volume = 0;
+      audioRef.current = el;
+    }
+    const audio = audioRef.current;
+
+    const startNewTrack = () => {
+      loadedSongIdRef.current = song.id;
+      audio.src = song.src;
+      audio.volume = 0;
+
+      const seekAndFadeIn = () => {
+        try {
+          if (song.startTime && audio.duration && song.startTime < audio.duration - 8) {
+            audio.currentTime = song.startTime;
+          }
+        } catch {
+          // Ignore seek errors before metadata
         }
-        const ctx = audioCtxRef.current;
-        const notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 659.25, 523.25];
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(
-          notes[slideIdx % notes.length],
-          ctx.currentTime
-        );
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.5);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.52);
-      } catch {
-        // Ignore if audio is blocked
+        audio
+          .play()
+          .then(() => {
+            clearInterval(fadeIntervalRef.current);
+            fadeIntervalRef.current = setInterval(() => {
+              if (audio.volume < 0.52) {
+                audio.volume = Math.min(0.55, audio.volume + 0.045);
+              } else {
+                clearInterval(fadeIntervalRef.current);
+              }
+            }, 65);
+          })
+          .catch(() => {
+            // Browser blocked autoplay until user clicks
+          });
+      };
+
+      if (audio.readyState >= 1) {
+        seekAndFadeIn();
+      } else {
+        audio.addEventListener("loadedmetadata", seekAndFadeIn, { once: true });
       }
-    },
-    [isSoundOn]
-  );
+    };
+
+    // If switching songs while currently playing, smoothly fade out first
+    if (!audio.paused && loadedSongIdRef.current && loadedSongIdRef.current !== song.id) {
+      clearInterval(fadeIntervalRef.current);
+      fadeIntervalRef.current = setInterval(() => {
+        if (audio.volume > 0.05) {
+          audio.volume = Math.max(0, audio.volume - 0.07);
+        } else {
+          clearInterval(fadeIntervalRef.current);
+          audio.pause();
+          startNewTrack();
+        }
+      }, 45);
+    } else if (loadedSongIdRef.current === song.id) {
+      // Resume same song gently
+      audio
+        .play()
+        .then(() => {
+          clearInterval(fadeIntervalRef.current);
+          fadeIntervalRef.current = setInterval(() => {
+            if (audio.volume < 0.52) {
+              audio.volume = Math.min(0.55, audio.volume + 0.05);
+            } else {
+              clearInterval(fadeIntervalRef.current);
+            }
+          }, 60);
+        })
+        .catch(() => {});
+    } else {
+      startNewTrack();
+    }
+  }, []);
+
+  // Keep audio synced with isSoundOn & currentSongId
+  useEffect(() => {
+    if (isSoundOn) {
+      playTrackBestPart(currentSongId);
+    } else if (audioRef.current) {
+      clearInterval(fadeIntervalRef.current);
+      const audio = audioRef.current;
+      fadeIntervalRef.current = setInterval(() => {
+        if (audio.volume > 0.05) {
+          audio.volume = Math.max(0, audio.volume - 0.08);
+        } else {
+          clearInterval(fadeIntervalRef.current);
+          audio.pause();
+        }
+      }, 40);
+    }
+  }, [isSoundOn, currentSongId, playTrackBestPart]);
+
+  // When a song finishes, seamlessly play the next song's best part
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onEnded = () => {
+      const idx = SONGS.findIndex((s) => s.id === currentSongId);
+      const next = SONGS[(idx + 1) % SONGS.length];
+      setCurrentSongId(next.id);
+    };
+    audio.addEventListener("ended", onEnded);
+    return () => audio.removeEventListener("ended", onEnded);
+  }, [currentSongId, isSoundOn]);
+
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      clearInterval(fadeIntervalRef.current);
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
+
+  const handleSelectSong = useCallback((songId) => {
+    setCurrentSongId(songId);
+    setIsSoundOn(true);
+  }, []);
+
+  const handleNextSong = useCallback(() => {
+    const idx = SONGS.findIndex((s) => s.id === currentSongId);
+    const next = SONGS[(idx + 1) % SONGS.length];
+    setCurrentSongId(next.id);
+    setIsSoundOn(true);
+  }, [currentSongId]);
 
   const spawnClickHearts = useCallback((clientX, clientY) => {
     const burst = Array.from({ length: 3 }, (_, i) => {
@@ -156,7 +264,10 @@ export default function App() {
         targetName: targetTheme.name
       });
 
-      playChime(clamped);
+      const targetSong = UNIVERSE_SONG_MAP[clamped];
+      if (targetSong && targetSong !== currentSongId) {
+        setCurrentSongId(targetSong);
+      }
 
       const switchTimer = setTimeout(() => {
         elapsedRef.current = 0;
@@ -170,7 +281,7 @@ export default function App() {
 
       jumpTimersRef.current = [switchTimer, endTimer];
     },
-    [currentIndex, jumpState, playChime]
+    [currentIndex, currentSongId, jumpState]
   );
 
   useEffect(() => {
@@ -282,7 +393,15 @@ export default function App() {
       case 10:
         return <GallerySlide data={WRAPPED_DATA} />;
       case 11:
-        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+        return (
+          <SoundtrackSlide
+            data={WRAPPED_DATA}
+            isSoundOn={isSoundOn}
+            currentSong={currentSong}
+            onSelectSong={handleSelectSong}
+            onToggleSound={() => setIsSoundOn((s) => !s)}
+          />
+        );
       case 12:
         return <DreamNightSlide data={WRAPPED_DATA} />;
       case 13:
@@ -336,8 +455,12 @@ export default function App() {
               onUnlock={(answers) => {
                 setSavedAnswers(answers);
                 setIsLocked(false);
+                setIsSoundOn(true);
               }}
-              onSkipPreview={() => setIsLocked(false)}
+              onSkipPreview={() => {
+                setIsLocked(false);
+                setIsSoundOn(true);
+              }}
             />
           )}
         </AnimatePresence>
@@ -361,9 +484,11 @@ export default function App() {
         themeName={theme.name}
         isPaused={isPaused}
         isSoundOn={isSoundOn}
+        currentSong={currentSong}
         onSelectSlide={goToSlide}
         onTogglePause={() => setIsPaused((p) => !p)}
         onToggleSound={() => setIsSoundOn((s) => !s)}
+        onNextSong={handleNextSong}
         onOpenPoems={openPoemBook}
         onOpenAnswersVault={() => {
           setSavedAnswers(loadSavedAnswers());
