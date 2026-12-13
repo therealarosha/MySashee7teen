@@ -5,15 +5,24 @@ import { HeartSvg } from "./HeartAtmosphere.jsx";
 const HEART_PATH =
   "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
-const BURST_HEARTS = Array.from({ length: 14 }, (_, i) => {
-  const angle = (i / 14) * Math.PI * 2;
-  const dist = 75 + (i % 3) * 28;
+// 44 hearts exploding in 3 concentric waves across the full laptop screen at 100%!
+const BURST_HEARTS = Array.from({ length: 44 }, (_, i) => {
+  const wave = i % 3; // 0 = inner, 1 = mid, 2 = wide full-screen burst
+  const angle = (i / 44) * Math.PI * 2 + (wave * 0.23);
+  const dist =
+    wave === 0
+      ? 110 + (i % 5) * 28
+      : wave === 1
+        ? 230 + (i % 6) * 42
+        : 390 + (i % 7) * 58;
   return {
     id: i,
     x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist,
-    size: 10 + (i % 3) * 5,
-    outline: i % 2 === 0
+    y: Math.sin(angle) * dist * 0.72,
+    size: 11 + (i % 4) * 7,
+    outline: i % 3 === 1,
+    delay: wave * 0.06,
+    rotate: (i % 2 === 0 ? 1 : -1) * (15 + (i % 5) * 14)
   };
 });
 
@@ -24,7 +33,7 @@ export function HeartLoader({ onComplete }) {
 
   useEffect(() => {
     let raf;
-    const duration = 2100;
+    const duration = 2000;
     const start = performance.now();
 
     const tick = (now) => {
@@ -39,7 +48,7 @@ export function HeartLoader({ onComplete }) {
         setTimeout(() => {
           setDone(true);
           setTimeout(onComplete, 550);
-        }, 750);
+        }, 1250);
       }
     };
 
@@ -47,7 +56,6 @@ export function HeartLoader({ onComplete }) {
     return () => cancelAnimationFrame(raf);
   }, [onComplete]);
 
-  // Fill rises from y=24 (empty) to y=0 (full)
   const clipY = 24 - (pct / 100) * 24;
 
   return (
@@ -61,20 +69,38 @@ export function HeartLoader({ onComplete }) {
         >
           <div className="loader-center">
             <div className="loader-heart-wrap">
+              {/* Expanding pulse rings when loading completes */}
+              {burst && (
+                <>
+                  <motion.span
+                    className="loader-shock-ring"
+                    initial={{ scale: 0.4, opacity: 0.75 }}
+                    animate={{ scale: 5.5, opacity: 0 }}
+                    transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                  <motion.span
+                    className="loader-shock-ring"
+                    initial={{ scale: 0.3, opacity: 0.5 }}
+                    animate={{ scale: 4.2, opacity: 0 }}
+                    transition={{ duration: 1.05, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </>
+              )}
+
               <motion.svg
-                width="104"
-                height="104"
+                width="108"
+                height="108"
                 viewBox="0 0 24 24"
                 className="loader-heart-svg"
                 animate={
                   burst
-                    ? { scale: [1, 1.24, 1.06] }
-                    : { scale: [1, 1.06, 1] }
+                    ? { scale: [1, 1.38, 1.08] }
+                    : { scale: [1, 1.07, 1] }
                 }
                 transition={
                   burst
-                    ? { duration: 0.55, ease: "easeOut" }
-                    : { duration: 0.9, repeat: Infinity, ease: "easeInOut" }
+                    ? { duration: 0.65, ease: "easeOut" }
+                    : { duration: 0.85, repeat: Infinity, ease: "easeInOut" }
                 }
               >
                 <defs>
@@ -82,7 +108,6 @@ export function HeartLoader({ onComplete }) {
                     <rect x="0" y={clipY} width="24" height="24" />
                   </clipPath>
                 </defs>
-                {/* Heart outline */}
                 <path
                   d={HEART_PATH}
                   fill="none"
@@ -90,7 +115,6 @@ export function HeartLoader({ onComplete }) {
                   strokeWidth="0.9"
                   opacity="0.35"
                 />
-                {/* Rising liquid heart fill */}
                 <path
                   d={HEART_PATH}
                   fill="currentColor"
@@ -98,21 +122,26 @@ export function HeartLoader({ onComplete }) {
                 />
               </motion.svg>
 
-              {/* Heart explosion at 100% */}
+              {/* Full-screen multi-wave heart explosion at 100% */}
               {burst && (
                 <div className="loader-burst-layer" aria-hidden="true">
                   {BURST_HEARTS.map((h) => (
                     <motion.span
                       key={h.id}
                       className="loader-burst-heart"
-                      initial={{ opacity: 0.95, scale: 0.2, x: 0, y: 0 }}
+                      initial={{ opacity: 1, scale: 0.2, x: 0, y: 0, rotate: 0 }}
                       animate={{
-                        opacity: 0,
-                        scale: 1.15,
+                        opacity: [1, 0.95, 0],
+                        scale: [0.2, 1.25, 0.85],
                         x: h.x,
-                        y: h.y
+                        y: h.y,
+                        rotate: h.rotate
                       }}
-                      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{
+                        duration: 1.15,
+                        delay: h.delay,
+                        ease: [0.16, 1, 0.3, 1]
+                      }}
                     >
                       <HeartSvg size={h.size} outline={h.outline} />
                     </motion.span>
@@ -122,7 +151,7 @@ export function HeartLoader({ onComplete }) {
             </div>
 
             <div className="loader-pct">
-              {burst ? "∞ ♡" : `${pct}%`}
+              {burst ? "100% → ∞ ♡" : `${pct}%`}
             </div>
 
             <motion.p

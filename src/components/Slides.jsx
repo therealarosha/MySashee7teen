@@ -6,6 +6,11 @@ import { PhotoFrame } from "./PhotoFrame.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
 import { getUniqueReason } from "../data/loveReasons.js";
 import { SONGS } from "../data/songs.js";
+import {
+  BirthdayCandlesAndVoiceNote,
+  OpenWhenEnvelopes,
+  VouchersAndFlipCards
+} from "./InteractiveExtras.jsx";
 
 const softRise = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -834,11 +839,11 @@ export function InfiniteLoveSlide({ data }) {
   );
 }
 
-/* 9. Light Blue & White — Promises to My Babygirl */
+/* 14. Olive Green & White — Promises + "Open When..." Wax-Sealed Envelopes */
 export function PromisesSlide({ data }) {
   const s = data.promises;
   return (
-    <div className="spread">
+    <div className="spread spread-envelopes">
       <div className="spread-text">
         <motion.div className="kicker" {...softRise(0.06)}>
           <HeartSvg size={11} />
@@ -865,35 +870,9 @@ export function PromisesSlide({ data }) {
         </ul>
       </div>
 
-      <div className="spread-visual visual-staggered-3">
-        <PhotoFrame
-          src={s.photos[0].src}
-          caption={s.photos[0].caption}
-          date={s.photos[0].date}
-          aspect="landscape"
-          tilt={-1.8}
-          delay={0.2}
-          className="stag-top"
-        />
-        <div className="stag-bottom-row">
-          <PhotoFrame
-            src={s.photos[1].src}
-            caption={s.photos[1].caption}
-            date={s.photos[1].date}
-            aspect="square"
-            tilt={-2.5}
-            delay={0.32}
-          />
-          <PhotoFrame
-            src={s.photos[2].src}
-            caption={s.photos[2].caption}
-            date={s.photos[2].date}
-            aspect="square"
-            tilt={2.5}
-            delay={0.42}
-          />
-        </div>
-      </div>
+      <motion.div className="spread-visual" {...softRise(0.26)}>
+        <OpenWhenEnvelopes />
+      </motion.div>
     </div>
   );
 }
@@ -1219,11 +1198,11 @@ export function SoundtrackSlide({
   );
 }
 
-/* 15. Pink & White — Just You & Me (Our Own Little World) */
+/* 15. Pink & White — Just You & Me: Sweet 17 Love Vouchers & Playful 3D Flip Cards */
 export function OurWorldSlide({ data }) {
   const s = data.ourWorld;
   return (
-    <div className="spread">
+    <div className="spread spread-extras">
       <div className="spread-text">
         <motion.div className="kicker" {...softRise(0.06)}>
           <HeartSvg size={11} />
@@ -1239,30 +1218,20 @@ export function OurWorldSlide({ data }) {
         <motion.p className="body-note" {...softRise(0.34)}>
           {s.note}
         </motion.p>
-        <motion.div className="handwritten-sig" {...softRise(0.44)}>
+        <motion.div className="handwritten-sig" {...softRise(0.42)}>
           {s.signature}
         </motion.div>
       </div>
 
-      <div className="spread-visual visual-quad">
-        {s.photos.map((p, i) => (
-          <PhotoFrame
-            key={p.date}
-            src={p.src}
-            caption={p.caption}
-            date={p.date}
-            aspect="square"
-            tilt={i % 2 === 0 ? -2.2 : 2.2}
-            delay={0.18 + i * 0.09}
-          />
-        ))}
-      </div>
+      <motion.div className="spread-visual" {...softRise(0.24)}>
+        <VouchersAndFlipCards />
+      </motion.div>
     </div>
   );
 }
 
-/* 9. Light Blue & White — Finale Letter + 4-Photo Keepsake Strip */
-export function FinaleSlide({ data, onOpenSummary, onReplay }) {
+/* 17. Light Blue & White — Jan 1st Finale: 17 Blow-Out Candles, Letter & Voice Note */
+export function FinaleSlide({ data, onOpenSummary, onReplay, onDuckMusic }) {
   const s = data.finale;
   return (
     <div className="spread spread-finale">
@@ -1277,15 +1246,17 @@ export function FinaleSlide({ data, onOpenSummary, onReplay }) {
         <motion.p className="handwritten-lead" {...softRise(0.22)}>
           {s.handwritten}
         </motion.p>
-        <HeartDivider delay={0.28} />
+
+        <BirthdayCandlesAndVoiceNote onDuckMusic={onDuckMusic} />
+
         <motion.p className="body-note finale-letter-body" {...softRise(0.34)}>
           {s.letter}
         </motion.p>
-        <motion.div className="handwritten-sig" {...softRise(0.44)}>
+        <motion.div className="handwritten-sig" {...softRise(0.42)}>
           {s.signature}
         </motion.div>
 
-        <motion.div className="finale-btn-row" {...softRise(0.52)}>
+        <motion.div className="finale-btn-row" {...softRise(0.48)}>
           <button
             type="button"
             className="solid-cta"

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, List, X } from "lucide-react";
 import { POEM_STATS, POEMS } from "../data/poems.js";
+import { POEM_EASTER_EGGS } from "../data/poemEasterEggs.js";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 /**
@@ -26,6 +27,7 @@ function buildPages() {
     },
     ...POEMS.map((p, idx) => ({
       type: "poem",
+      poemId: p.id,
       poemIndex: idx,
       pageNum: String(idx + 1).padStart(2, "0"),
       title: p.title,
@@ -34,7 +36,97 @@ function buildPages() {
   ];
 }
 
-function BookPageContent({ page, side, onOpenContents }) {
+function InteractivePoemBody({ poemId, body, isFound, onDiscover }) {
+  const egg = POEM_EASTER_EGGS[poemId];
+  if (!egg) {
+    return <p className="book-poem-body">{body}</p>;
+  }
+
+  const lines = body.split("\n");
+  let triggerMatched = false;
+
+  return (
+    <div className="book-poem-body">
+      {lines.map((line, lineIdx) => {
+        const isAcrosticLine = egg.isAcrostic && lineIdx < 4 && line.length > 0;
+        const lowerLine = line.toLowerCase();
+        const lowerTrigger = egg.trigger.toLowerCase();
+        const matchIdx = !triggerMatched ? lowerLine.indexOf(lowerTrigger) : -1;
+
+        if (matchIdx !== -1) {
+          triggerMatched = true;
+          const before = line.slice(0, matchIdx);
+          const matched = line.slice(matchIdx, matchIdx + egg.trigger.length);
+          const after = line.slice(matchIdx + egg.trigger.length);
+
+          return (
+            <div className="poem-line-row" key={lineIdx}>
+              {before}
+              <button
+                type="button"
+                className={`secret-poem-word ${isFound ? "is-discovered" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDiscover(poemId);
+                }}
+              >
+                {matched}
+              </button>
+              {after}
+            </div>
+          );
+        }
+
+        if (isAcrosticLine) {
+          return (
+            <div
+              className="poem-line-row"
+              key={lineIdx}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDiscover(poemId);
+              }}
+            >
+              <span className={`acrostic-letter ${isFound ? "is-glowing" : ""}`}>
+                {line[0]}
+              </span>
+              {line.slice(1)}
+            </div>
+          );
+        }
+
+        return (
+          <div className="poem-line-row" key={lineIdx}>
+            {line || "\u00A0"}
+          </div>
+        );
+      })}
+
+      <AnimatePresence>
+        {isFound && (
+          <motion.div
+            className="poem-easter-reveal"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+          >
+            <HeartSvg size={11} />
+            <span>{egg.secret}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function BookPageContent({
+  page,
+  side,
+  onOpenContents,
+  foundEggs,
+  onDiscoverEgg
+}) {
   if (!page) return <div className="book-page-inner" />;
 
   if (page.type === "cover") {
@@ -90,7 +182,12 @@ function BookPageContent({ page, side, onOpenContents }) {
       </div>
 
       <div className="book-poem-scroll" onClick={(e) => e.stopPropagation()}>
-        <p className="book-poem-body">{page.body}</p>
+        <InteractivePoemBody
+          poemId={page.poemId}
+          body={page.body}
+          isFound={Boolean(foundEggs?.has(page.poemId))}
+          onDiscover={onDiscoverEgg}
+        />
       </div>
 
       <div className="book-page-bottom">
@@ -113,6 +210,16 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
   const [spread, setSpread] = useState(() => spreadForPoem(activePoemIndex));
   const [flipping, setFlipping] = useState(null); // { dir: 'next' | 'prev', from: number, to: number }
   const [showToc, setShowToc] = useState(false);
+  const [foundEggs, setFoundEggs] = useState(() => new Set());
+
+  const handleDiscoverEgg = useCallback((poemId) => {
+    setFoundEggs((prev) => {
+      if (prev.has(poemId)) return prev;
+      const next = new Set(prev);
+      next.add(poemId);
+      return next;
+    });
+  }, []);
 
   // Sync spread when opened with a specific poem
   useEffect(() => {
@@ -219,7 +326,7 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
               </button>
 
               <span className="book-spread-indicator">
-                spread {spread + 1} of {totalSpreads} · click page corners or use arrows to turn
+                spread {spread + 1} / {totalSpreads} · secret eggs found: {foundEggs.size} / {POEMS.length} ♡
               </span>
 
               <button
@@ -254,6 +361,8 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
                     page={pages[baseLeftIdx]}
                     side="left"
                     onOpenContents={() => setShowToc(true)}
+                    foundEggs={foundEggs}
+                    onDiscoverEgg={handleDiscoverEgg}
                   />
                   <div className="spine-shadow shadow-left" aria-hidden="true" />
                 </div>
@@ -268,6 +377,8 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
                     page={pages[baseRightIdx]}
                     side="right"
                     onOpenContents={() => setShowToc(true)}
+                    foundEggs={foundEggs}
+                    onDiscoverEgg={handleDiscoverEgg}
                   />
                   <div className="spine-shadow shadow-right" aria-hidden="true" />
                   {spread < totalSpreads - 1 && (
@@ -298,6 +409,8 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
                         page={pages[leafFrontIdx]}
                         side="right"
                         onOpenContents={() => setShowToc(true)}
+                        foundEggs={foundEggs}
+                        onDiscoverEgg={handleDiscoverEgg}
                       />
                       <div className="spine-shadow shadow-right" aria-hidden="true" />
                       <motion.div
@@ -314,6 +427,8 @@ export function PoemBookModal({ isOpen, activePoemIndex, onSelectPoem, onClose }
                         page={pages[leafBackIdx]}
                         side="left"
                         onOpenContents={() => setShowToc(true)}
+                        foundEggs={foundEggs}
+                        onDiscoverEgg={handleDiscoverEgg}
                       />
                       <div className="spine-shadow shadow-left" aria-hidden="true" />
                       <motion.div

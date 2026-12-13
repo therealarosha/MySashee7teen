@@ -43,6 +43,7 @@ import {
 import { SummaryModal } from "./components/SummaryModal.jsx";
 import { PoemBookModal } from "./components/PoemBookModal.jsx";
 import { HeartLoader } from "./components/HeartLoader.jsx";
+import { BabyPrinceGuide, TourTeaserOverlay } from "./components/BabyPrinceGuide.jsx";
 import {
   JUMP_SWITCH_MS,
   JUMP_TOTAL_MS,
@@ -60,6 +61,7 @@ export default function App() {
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isLocked, setIsLocked] = useState(true);
+  const [showTeaser, setShowTeaser] = useState(true);
   const [savedAnswers, setSavedAnswers] = useState(() => loadSavedAnswers());
   const [isAnswersVaultOpen, setIsAnswersVaultOpen] = useState(() => {
     try {
@@ -430,6 +432,14 @@ export default function App() {
     "--heart-color": theme.heart
   };
 
+  const handleDuckMusic = useCallback((duck) => {
+    const [deckA, deckB] = decksRef.current;
+    const active = activeDeckIdxRef.current === 0 ? deckA : deckB;
+    if (active && !active.paused) {
+      active.volume = duck ? 0.1 : TARGET_VOLUME;
+    }
+  }, []);
+
   const renderSlide = () => {
     switch (currentIndex) {
       case 0:
@@ -481,6 +491,7 @@ export default function App() {
               setIsSummaryOpen(true);
             }}
             onReplay={() => goToSlide(0)}
+            onDuckMusic={handleDuckMusic}
           />
         );
       default:
@@ -525,6 +536,12 @@ export default function App() {
                 setIsLocked(false);
               }}
             />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {!isLoading && !isLocked && showTeaser && (
+            <TourTeaserOverlay onBegin={() => setShowTeaser(false)} />
           )}
         </AnimatePresence>
 
@@ -626,6 +643,10 @@ export default function App() {
           <ChevronRight size={18} />
         </button>
       </footer>
+
+      {!isLoading && !isLocked && !showTeaser && (
+        <BabyPrinceGuide universeIndex={currentIndex} />
+      )}
 
       <SummaryModal
         isOpen={isSummaryOpen}
