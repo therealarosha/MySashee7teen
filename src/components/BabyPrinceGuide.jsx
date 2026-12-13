@@ -20,7 +20,7 @@ const PRINCE_WHISPERS = [
   "break the wax seals on the 'Open When…' envelopes whenever you need me ♡",
   "flip the cheeky cards & claim your Sweet 17 love vouchers — just between us ♡",
   "THIS ONE!! THE BEST MEMORY SO FAR IN OUR LIVES — click to see it up close ♡",
-  "make a Jan 1st wish and blow out all 17 candles (click them or blow into your mic!) 🕯️"
+  "make a Jan 1st wish and hit the wind button to blow out all 17 candles! 🌬️🕯️"
 ];
 
 export function TourTeaserOverlay({ onBegin }) {
