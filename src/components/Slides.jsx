@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
+import { getUniqueReason } from "../data/loveReasons.js";
 
 const softRise = (delay = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -369,23 +370,25 @@ export function GallerySlide({ data }) {
   );
 }
 
-/* 5. Maroon & Black — 5 Things I Adore + Split Photos */
-export function ReasonsSlide({ data }) {
-  const s = data.reasons;
+/* 4. Pink & White — Us Stats (Calls, Texting, Arguments) */
+export function UsStatsSlide({ data }) {
+  const s = data.usStats;
   return (
     <div className="spread spread-reverse">
       <div className="spread-visual visual-duo">
         <PhotoFrame
           src={s.photos[0].src}
           caption={s.photos[0].caption}
+          date={s.photos[0].date}
           aspect="portrait"
-          tilt={-2.5}
+          tilt={-2.8}
           delay={0.2}
           className="duo-primary"
         />
         <PhotoFrame
           src={s.photos[1].src}
           caption={s.photos[1].caption}
+          date={s.photos[1].date}
           aspect="portrait"
           tilt={3}
           delay={0.34}
@@ -401,26 +404,238 @@ export function ReasonsSlide({ data }) {
         <motion.h2 className="display-title" {...softRise(0.14)}>
           {s.title}
         </motion.h2>
-        <motion.p className="handwritten-small" {...softRise(0.2)}>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
           {s.handwritten}
         </motion.p>
 
-        <ol className="reasons-list">
-          {s.items.map((item, i) => (
-            <motion.li
-              className="reason-item"
-              key={item.num}
-              {...softRise(0.26 + i * 0.07)}
+        <div className="us-stats-stack">
+          {s.cards.map((card, i) => (
+            <motion.div
+              className="us-stat-card"
+              key={card.label}
+              {...softRise(0.28 + i * 0.1)}
             >
-              <span className="reason-num">{item.num}</span>
-              <div>
-                <div className="reason-title">{item.title}</div>
-                <div className="reason-detail">{item.detail}</div>
+              <div className="us-stat-top">
+                <span className="us-stat-label">{card.label}</span>
+                <span className="us-stat-value">
+                  {card.display === "1,000,000" ? (
+                    <AnimatedNumber target={1000000} />
+                  ) : (
+                    card.display
+                  )}
+                </span>
               </div>
-              <HeartSvg size={12} outline className="reason-heart" />
+              <p className="us-stat-answer">{card.answer}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 5. Maroon & Black — Infinite Scrolling Unique Reasons I Love My Babygirl */
+export function InfiniteLoveSlide({ data }) {
+  const s = data.infiniteLove;
+  const [loadedCount, setLoadedCount] = useState(40);
+  const [isHovering, setIsHovering] = useState(false);
+  const scrollRef = useRef(null);
+
+  // Gentle auto-scroll that pauses on hover and infinitely loads unique reasons
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let rafId;
+
+    const autoScroll = () => {
+      if (!isHovering) {
+        el.scrollTop += 0.55;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 260) {
+          setLoadedCount((c) => Math.min(c + 35, 1000000));
+        }
+      }
+      rafId = requestAnimationFrame(autoScroll);
+    };
+
+    rafId = requestAnimationFrame(autoScroll);
+    return () => cancelAnimationFrame(rafId);
+  }, [isHovering]);
+
+  const handleManualScroll = (e) => {
+    const el = e.currentTarget;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 300) {
+      setLoadedCount((c) => Math.min(c + 40, 1000000));
+    }
+  };
+
+  return (
+    <div className="spread spread-infinite-love">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+
+        <div className="love-mini-photos">
+          <PhotoFrame
+            src={s.photos[0].src}
+            caption={s.photos[0].caption}
+            aspect="square"
+            tilt={-2.5}
+            delay={0.3}
+            className="love-mini-card"
+          />
+          <PhotoFrame
+            src={s.photos[1].src}
+            caption={s.photos[1].caption}
+            aspect="square"
+            tilt={2.5}
+            delay={0.4}
+            className="love-mini-card"
+          />
+        </div>
+      </div>
+
+      <motion.div
+        className="infinite-love-panel"
+        {...softRise(0.24)}
+        onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+      >
+        <div className="infinite-love-head">
+          <span>
+            loaded {loadedCount.toLocaleString()} of 1,000,000+ unique reasons
+          </span>
+          <span className="infinite-status">
+            {isHovering ? "paused to read · scroll down ♡" : "scrolling endlessly ♡"}
+          </span>
+        </div>
+
+        <div
+          className="infinite-love-scroll"
+          ref={scrollRef}
+          onScroll={handleManualScroll}
+        >
+          {Array.from({ length: loadedCount }, (_, i) => (
+            <div className="infinite-reason-row" key={i}>
+              <span className="infinite-reason-num">
+                #{String(i + 1).padStart(3, "0")}
+              </span>
+              <span className="infinite-reason-text">{getUniqueReason(i)}</span>
+              <HeartSvg size={11} outline className="infinite-reason-heart" />
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* 9. Light Blue & White — Promises to My Babygirl */
+export function PromisesSlide({ data }) {
+  const s = data.promises;
+  return (
+    <div className="spread">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          {s.handwritten}
+        </motion.p>
+
+        <ul className="promises-list">
+          {s.items.map((promise, i) => (
+            <motion.li
+              className="promise-item"
+              key={i}
+              {...softRise(0.28 + i * 0.08)}
+            >
+              <HeartSvg size={13} className="promise-heart" />
+              <span>{promise}</span>
             </motion.li>
           ))}
-        </ol>
+        </ul>
+      </div>
+
+      <div className="spread-visual visual-staggered-3">
+        <PhotoFrame
+          src={s.photos[0].src}
+          caption={s.photos[0].caption}
+          date={s.photos[0].date}
+          aspect="landscape"
+          tilt={-1.8}
+          delay={0.2}
+          className="stag-top"
+        />
+        <div className="stag-bottom-row">
+          <PhotoFrame
+            src={s.photos[1].src}
+            caption={s.photos[1].caption}
+            date={s.photos[1].date}
+            aspect="square"
+            tilt={-2.5}
+            delay={0.32}
+          />
+          <PhotoFrame
+            src={s.photos[2].src}
+            caption={s.photos[2].caption}
+            date={s.photos[2].date}
+            aspect="square"
+            tilt={2.5}
+            delay={0.42}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 11. Maroon & Beige — Dream Night & Sunset Memories */
+export function DreamNightSlide({ data }) {
+  const s = data.dreamNight;
+  return (
+    <div className="spread spread-reverse">
+      <div className="spread-visual visual-quad">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={p.date}
+            src={p.src}
+            caption={p.caption}
+            date={p.date}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.4 : 2.4}
+            delay={0.18 + i * 0.09}
+          />
+        ))}
+      </div>
+
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.24)}>
+          {s.handwritten}
+        </motion.p>
+        <HeartDivider delay={0.3} />
+        <motion.p className="body-note" {...softRise(0.36)}>
+          {s.note}
+        </motion.p>
       </div>
     </div>
   );

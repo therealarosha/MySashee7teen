@@ -7,13 +7,16 @@ import { TopBar } from "./components/TopBar.jsx";
 import {
   ChapterOneSlide,
   CoverSlide,
+  DreamNightSlide,
   EssenceSlide,
   FinaleSlide,
   GallerySlide,
+  InfiniteLoveSlide,
   MemoriesSlide,
-  ReasonsSlide,
+  PromisesSlide,
   SoundtrackSlide,
-  StatsSlide
+  StatsSlide,
+  UsStatsSlide
 } from "./components/Slides.jsx";
 import { SummaryModal } from "./components/SummaryModal.jsx";
 import { PoemBookModal } from "./components/PoemBookModal.jsx";
@@ -217,27 +220,28 @@ export default function App() {
   const renderSlide = () => {
     switch (currentIndex) {
       case 0:
-        return (
-          <CoverSlide
-            data={WRAPPED_DATA}
-            onStart={() => goToSlide(1)}
-          />
-        );
+        return <CoverSlide data={WRAPPED_DATA} onStart={() => goToSlide(1)} />;
       case 1:
         return <ChapterOneSlide data={WRAPPED_DATA} />;
       case 2:
         return <StatsSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 3:
-        return <GallerySlide data={WRAPPED_DATA} />;
+        return <UsStatsSlide data={WRAPPED_DATA} />;
       case 4:
-        return <ReasonsSlide data={WRAPPED_DATA} />;
+        return <InfiniteLoveSlide data={WRAPPED_DATA} />;
       case 5:
         return <MemoriesSlide data={WRAPPED_DATA} onOpenPoems={openPoemBook} />;
       case 6:
-        return <EssenceSlide data={WRAPPED_DATA} />;
+        return <GallerySlide data={WRAPPED_DATA} />;
       case 7:
-        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+        return <EssenceSlide data={WRAPPED_DATA} />;
       case 8:
+        return <PromisesSlide data={WRAPPED_DATA} />;
+      case 9:
+        return <SoundtrackSlide data={WRAPPED_DATA} isPaused={isPaused} />;
+      case 10:
+        return <DreamNightSlide data={WRAPPED_DATA} />;
+      case 11:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}

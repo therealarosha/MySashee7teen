@@ -1,7 +1,7 @@
 /**
- * Sashee's Sweet 17th — Full-Screen 2-Tone Editorial Keepsake
- * -----------------------------------------------------------
- * 9 pages rotating through Sashee's favorite 2-tone color combos:
+ * Sashee's Sweet 17th — 12 Universes in Her Favorite 2-Tone Palettes
+ * ------------------------------------------------------------------
+ * Palette order:
  * 1. Navy Blue & White
  * 2. Maroon & Beige
  * 3. Maroon & White
@@ -11,14 +11,15 @@
  * 7. Dark Brown & Light
  * 8. Dark Brown & White
  * 9. Light Blue & White
- *
- * Drop all real photos in /public/photos/ and update the `src` fields below.
+ * 10. Navy Blue & White
+ * 11. Maroon & Beige
+ * 12. Light Blue & White
  */
 
 import { POEM_STATS } from "./poems.js";
 
-export const SLIDE_THEMES = [
-  {
+const BASE_PALETTES = {
+  navyWhite: {
     id: "navy-white",
     name: "Navy Blue & White",
     bg: "#15233E",
@@ -30,7 +31,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#15233E",
     heart: "rgba(255, 255, 255, 0.22)"
   },
-  {
+  maroonBeige: {
     id: "maroon-beige",
     name: "Maroon & Beige",
     bg: "#EFE3D3",
@@ -42,7 +43,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#5C1624",
     heart: "rgba(92, 22, 36, 0.16)"
   },
-  {
+  maroonWhite: {
     id: "maroon-white",
     name: "Maroon & White",
     bg: "#5E1523",
@@ -54,7 +55,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#5E1523",
     heart: "rgba(255, 255, 255, 0.2)"
   },
-  {
+  pinkWhite: {
     id: "pink-white",
     name: "Pink & White",
     bg: "#FDF2F5",
@@ -66,7 +67,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#B85D78",
     heart: "rgba(184, 93, 120, 0.18)"
   },
-  {
+  maroonBlack: {
     id: "maroon-black",
     name: "Maroon & Black",
     bg: "#120B0D",
@@ -78,7 +79,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#120B0D",
     heart: "rgba(165, 47, 69, 0.28)"
   },
-  {
+  oliveWhite: {
     id: "olive-white",
     name: "Olive Green & White",
     bg: "#4A553A",
@@ -90,7 +91,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#4A553A",
     heart: "rgba(255, 255, 255, 0.2)"
   },
-  {
+  brownLight: {
     id: "brown-light",
     name: "Dark Brown & Light",
     bg: "#F4EBE0",
@@ -102,7 +103,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#3E281C",
     heart: "rgba(62, 40, 28, 0.15)"
   },
-  {
+  brownWhite: {
     id: "brown-white",
     name: "Dark Brown & White",
     bg: "#3B241A",
@@ -114,7 +115,7 @@ export const SLIDE_THEMES = [
     polaroidInk: "#3B241A",
     heart: "rgba(255, 255, 255, 0.2)"
   },
-  {
+  lightBlueWhite: {
     id: "lightblue-white",
     name: "Light Blue & White",
     bg: "#EDF5FA",
@@ -126,6 +127,21 @@ export const SLIDE_THEMES = [
     polaroidInk: "#4A789C",
     heart: "rgba(74, 120, 156, 0.18)"
   }
+};
+
+export const SLIDE_THEMES = [
+  { ...BASE_PALETTES.navyWhite, id: "u1-navy-white" },
+  { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },
+  { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },
+  { ...BASE_PALETTES.pinkWhite, id: "u4-pink-white" },
+  { ...BASE_PALETTES.maroonBlack, id: "u5-maroon-black" },
+  { ...BASE_PALETTES.oliveWhite, id: "u6-olive-white" },
+  { ...BASE_PALETTES.brownLight, id: "u7-brown-light" },
+  { ...BASE_PALETTES.brownWhite, id: "u8-brown-white" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u9-lightblue-white" },
+  { ...BASE_PALETTES.navyWhite, id: "u10-navy-white" },
+  { ...BASE_PALETTES.maroonBeige, id: "u11-maroon-beige" },
+  { ...BASE_PALETTES.lightBlueWhite, id: "u12-lightblue-white" }
 ];
 
 export const WRAPPED_DATA = {
@@ -135,13 +151,13 @@ export const WRAPPED_DATA = {
   year: "2026",
   brandLabel: "for sashee — sweet 17",
 
-  // Slide 1: Navy Blue & White — Cover Split
+  // Universe 1: Navy Blue & White — Cover Split
   cover: {
     kicker: "made with all my love",
     title: "Sashee's\nSweet 17th",
-    handwritten: "a little corner of the internet, just for my babygirl ♡",
-    note: "Every page here is dressed in your favorite colors, filled with my favorite memories of you, and wrapped with all the love I hold for you.",
-    cta: "open your gift",
+    handwritten: "from universe to universe, my universe is always my Sashee ♡",
+    note: "Every universe here is dressed in your favorite colors, filled with my favorite memories of you, and wrapped with all the love I hold for you.",
+    cta: "enter our universes",
     heroPhoto: {
       src: null,
       caption: "my favorite girl ♡",
@@ -153,7 +169,7 @@ export const WRAPPED_DATA = {
     }
   },
 
-  // Slide 2: Maroon & Beige — Split Portrait + Handwritten Love Note
+  // Universe 2: Maroon & Beige — Split Portrait + Handwritten Note
   chapterOne: {
     kicker: "chapter one",
     title: "Seventeen\nyears of\nbeing you",
@@ -166,10 +182,10 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Slide 3: Maroon & White — By The Numbers (including real Poetry Stats!) + Polaroids
+  // Universe 3: Maroon & White — Poetry Stats + Polaroids
   stats: {
-    kicker: "by the numbers",
-    title: "Words & moments\nwritten for you",
+    kicker: "words written for you",
+    title: "Every poem\npoured from\nmy heart",
     handwritten: "every single poem, every single line, written with you in my heart ♡",
     items: [
       { value: POEM_STATS.totalPoems, suffix: "", label: "poems written for you" },
@@ -184,7 +200,53 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Slide 4: Pink & White — Photo Gallery + Love Note
+  // Universe 4: Pink & White — Us Stats (Calls, Texting, Arguments)
+  usStats: {
+    kicker: "us, by the numbers",
+    title: "Time stops\nwhen it's\nyou and me",
+    handwritten: "no clock could ever measure what we share ♡",
+    cards: [
+      {
+        label: "Number of hours on calls",
+        display: "∞",
+        answer: "Who counts when the world stops when you are with me."
+      },
+      {
+        label: "Time spent texting",
+        display: "∞",
+        answer: "We don't have to care — we have lifetimes beyond time to spend forever."
+      },
+      {
+        label: "Number of times we argued",
+        display: "1,000,000",
+        answer: "A million times — with a million times improving ourselves."
+      }
+    ],
+    photos: [
+      { src: null, caption: "late-night calls ♡", date: "always" },
+      { src: null, caption: "growing together", date: "forever" }
+    ]
+  },
+
+  // Universe 5: Maroon & Black — Infinite Things I Love About My Babygirl
+  infiniteLove: {
+    kicker: "an endless list",
+    title: "Things I love\nabout my\nbabygirl",
+    handwritten: "scroll as far as you want — there are a million unique reasons and counting ♡",
+    photos: [
+      { src: null, caption: "every little thing" },
+      { src: null, caption: "my favorite person" }
+    ]
+  },
+
+  // Universe 6: Olive Green & White — 3D Poetry Book Spread
+  memories: {
+    photos: [
+      { src: null, caption: "the angel in my life ♡", date: "keepsake" }
+    ]
+  },
+
+  // Universe 7: Dark Brown & Light — 4-Photo Collage + Love Note
   gallery: {
     kicker: "little snapshots",
     title: "My favorite\nversions of you",
@@ -198,48 +260,17 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Slide 5: Maroon & Black — 5 Things I Adore About You
-  reasons: {
-    kicker: "five little truths",
-    title: "Things I love\nmost about you",
-    handwritten: "(honestly this list could go on forever)",
-    items: [
-      { num: "01", title: "Your gentle heart", detail: "the way you care so deeply for the people you love" },
-      { num: "02", title: "Your laugh", detail: "my absolute favorite sound in the entire world" },
-      { num: "03", title: "Your effortless style", detail: "minimal, graceful, always unmistakably you" },
-      { num: "04", title: "Our quiet moments", detail: "even doing nothing feels special with you" },
-      { num: "05", title: "Just being you", detail: "never change a single thing, babygirl" }
-    ],
-    photos: [
-      { src: null, caption: "always stunning ♡" },
-      { src: null, caption: "my favorite person" }
-    ]
-  },
-
-  // Slide 6: Olive Green & White — Core Memories Split
-  memories: {
-    kicker: "kept close",
-    title: "Moments I\nreplay in\nmy head",
-    handwritten: "if i could bottle time, i'd keep these forever.",
-    note: "Every photo here holds a tiny piece of why this past year meant so much to me. Thank you for letting me be part of your story.",
-    photos: [
-      { src: null, caption: "unforgettable day", date: "keepsake 01" },
-      { src: null, caption: "still makes me smile", date: "keepsake 02" },
-      { src: null, caption: "wish we could go back", date: "keepsake 03" }
-    ]
-  },
-
-  // Slide 7: Dark Brown & Light — Her Essence / Little Details
+  // Universe 8: Dark Brown & White — Overflowing Heart Scales (100% -> ∞ beyond screen)
   essence: {
-    kicker: "your essence",
+    kicker: "off every chart",
     title: "What makes\nyou, you",
-    handwritten: "soft, graceful, warm, and completely one of a kind ♡",
-    note: "You have this quiet magic about you — calm yet radiant, sweet yet strong. Being around you feels like home.",
+    handwritten: "no scale on earth could ever stop at 100% for you ♡",
+    note: "Soft, graceful, warm, and completely one of a kind. Every single thing about you breaks past every limit.",
     traits: [
-      { label: "Warmth & kindness", pct: 40 },
-      { label: "Effortless grace", pct: 25 },
-      { label: "Playful sweetness", pct: 20 },
-      { label: "Pure magic", pct: 15 }
+      { label: "Warmth & kindness" },
+      { label: "Effortless grace" },
+      { label: "How much you mean to me" },
+      { label: "My love for my babygirl" }
     ],
     photos: [
       { src: null, caption: "warmest soul" },
@@ -247,7 +278,25 @@ export const WRAPPED_DATA = {
     ]
   },
 
-  // Slide 8: Dark Brown & White — Soundtrack + Photo Split
+  // Universe 9: Light Blue & White — Promises to My Babygirl
+  promises: {
+    kicker: "my promises to you",
+    title: "Always in\nyour corner",
+    handwritten: "i would never ask you to change — i will always see you for who you are ♡",
+    items: [
+      "To always listen to your whole day until the night gets old",
+      "To love your flaws like the Lily of the Valley, and never dim your shine",
+      "To keep improving ourselves together, a million times over",
+      "To be your dawn after every dark night, in every single universe"
+    ],
+    photos: [
+      { src: null, caption: "always here", date: "promise 01" },
+      { src: null, caption: "forever yours", date: "promise 02" },
+      { src: null, caption: "my angel", date: "promise 03" }
+    ]
+  },
+
+  // Universe 10: Navy Blue & White — Soundtrack + Photo Split
   soundtrack: {
     kicker: "our soundtrack",
     title: "The song that\nreminds me\nof you",
@@ -265,13 +314,27 @@ export const WRAPPED_DATA = {
     }
   },
 
-  // Slide 9: Light Blue & White — Final Birthday Letter & Photo Strip
+  // Universe 11: Maroon & Beige — Dream Night & Sunset Memories (4 more photo slots)
+  dreamNight: {
+    kicker: "under the endless sky",
+    title: "A dream night\nwith you",
+    handwritten: "“the two brightest stars are right beside me.”",
+    note: "Talking about how the moon softly shines, how the beach waves are born to die — and how my love towards you never dies. Every moment under the endless sky is mine when you are by my side.",
+    photos: [
+      { src: null, caption: "under the stars", date: "dream 01" },
+      { src: null, caption: "sunset glow", date: "dream 02" },
+      { src: null, caption: "by the sea", date: "dream 03" },
+      { src: null, caption: "just you & me", date: "dream 04" }
+    ]
+  },
+
+  // Universe 12: Light Blue & White — Finale Letter + 4-Photo Strip
   finale: {
     kicker: "happy 17th birthday",
     title: "To my dearest\nSashee ♡",
     handwritten: "happy sweet seventeen, my babygirl.",
     letter:
-      "Happy 17th birthday, my love. Watching you grow into the kind, beautiful, radiant person you are is my favorite thing in this world. I hope this year wraps you in gentle mornings, loud laughs, big dreams coming true, and endless happiness. No matter how many years pass, you will always have my whole heart.",
+      "Happy 17th birthday, my love. Watching you grow into the kind, beautiful, radiant person you are is my favorite thing in this world. I hope this year wraps you in gentle mornings, loud laughs, big dreams coming true, and endless happiness. From universe to universe, my universe is always my Sashee.",
     signature: "All my love, always ♡",
     photos: [
       { src: null, caption: "forever" },
