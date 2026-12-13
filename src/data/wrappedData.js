@@ -131,20 +131,21 @@ const BASE_PALETTES = {
 
 export const SLIDE_THEMES = [
   { ...BASE_PALETTES.navyWhite, id: "u1-navy-white" },
-  { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },
-  { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // Head Prefect Tribute (Light Blue & White)
-  { ...BASE_PALETTES.brownLight, id: "u5-brown-light" },          // Incredible Speaker Tribute
-  { ...BASE_PALETTES.pinkWhite, id: "u6-pink-white" },
-  { ...BASE_PALETTES.maroonBlack, id: "u7-maroon-black" },
-  { ...BASE_PALETTES.oliveWhite, id: "u8-olive-white" },
-  { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },
-  { ...BASE_PALETTES.maroonBeige, id: "u10-maroon-beige" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u11-lightblue-white" },
-  { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },
-  { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },
-  { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },
-  { ...BASE_PALETTES.lightBlueWhite, id: "u15-lightblue-white" }
+  { ...BASE_PALETTES.maroonBeige, id: "u2-maroon-beige" },       // Baby Sashee Scrapbook
+  { ...BASE_PALETTES.maroonWhite, id: "u3-maroon-white" },       // Dance Champion
+  { ...BASE_PALETTES.lightBlueWhite, id: "u4-lightblue-white" }, // Head Prefect (Light Blue & White)
+  { ...BASE_PALETTES.brownLight, id: "u5-brown-light" },         // Incredible Speaker
+  { ...BASE_PALETTES.pinkWhite, id: "u6-pink-white" },           // Us, By The Numbers
+  { ...BASE_PALETTES.maroonBlack, id: "u7-maroon-black" },       // Infinite Reasons I Love You
+  { ...BASE_PALETTES.oliveWhite, id: "u8-olive-white" },         // 3D Poetry Book Spread
+  { ...BASE_PALETTES.brownWhite, id: "u9-brown-white" },         // Poetry Stats
+  { ...BASE_PALETTES.maroonBeige, id: "u10-maroon-beige" },      // Overflowing Heart Scales
+  { ...BASE_PALETTES.lightBlueWhite, id: "u11-lightblue-white" },// Little Snapshots
+  { ...BASE_PALETTES.navyWhite, id: "u12-navy-white" },          // Soundtrack
+  { ...BASE_PALETTES.maroonWhite, id: "u13-maroon-white" },      // Dream Night
+  { ...BASE_PALETTES.oliveWhite, id: "u14-olive-white" },        // Promises
+  { ...BASE_PALETTES.pinkWhite, id: "u15-pink-white" },          // Seventeen Years of Being You
+  { ...BASE_PALETTES.lightBlueWhite, id: "u16-lightblue-white" } // Happy 17th Finale
 ];
 
 // Optional: paste a free Formspree / Web3Forms / Discord webhook URL here
@@ -198,7 +199,24 @@ export const WRAPPED_DATA = {
     }
   },
 
-  // Universe 2: Maroon & Beige — Split Portrait + Handwritten Note
+  // Universe 2: Maroon & Beige — Baby Sashee Scrapbook (6 Baby Photo Slots!)
+  babySashee: {
+    kicker: "where it all began · little sashee",
+    title: "The cutest\nchapter\never written",
+    handwritten: "the same little smile that still has my whole heart 17 years later ♡",
+    note: "Look how far this tiny, bright-eyed little girl has come. Every adorable laugh, every chubby-cheeked smile, every tiny step led right to the extraordinary 17-year-old you are today.",
+    signature: "— still my babygirl ♡",
+    photos: [
+      { src: null, caption: "tiny sashee ♡", date: "baby 01" },
+      { src: null, caption: "cutest smile ever", date: "baby 02" },
+      { src: null, caption: "little sunshine", date: "baby 03" },
+      { src: null, caption: "my heart can't handle this", date: "baby 04" },
+      { src: null, caption: "born iconic", date: "baby 05" },
+      { src: null, caption: "from tiny to sweet 17", date: "baby 06" }
+    ]
+  },
+
+  // Universe 15: Pink & White — Split Portrait + Handwritten Note
   chapterOne: {
     kicker: "chapter one",
     title: "Seventeen\nyears of\nbeing you",

@@ -18,6 +18,7 @@ import {
 } from "./components/SecretLockScreen.jsx";
 import { TopBar } from "./components/TopBar.jsx";
 import {
+  BabySasheeSlide,
   ChapterOneSlide,
   CoverSlide,
   DancingTributeSlide,
@@ -255,7 +256,7 @@ export default function App() {
       case 0:
         return <CoverSlide data={WRAPPED_DATA} onStart={() => goToSlide(1)} />;
       case 1:
-        return <ChapterOneSlide data={WRAPPED_DATA} />;
+        return <BabySasheeSlide data={WRAPPED_DATA} />;
       case 2:
         return <DancingTributeSlide data={WRAPPED_DATA} />;
       case 3:
@@ -281,6 +282,8 @@ export default function App() {
       case 13:
         return <PromisesSlide data={WRAPPED_DATA} />;
       case 14:
+        return <ChapterOneSlide data={WRAPPED_DATA} />;
+      case 15:
         return (
           <FinaleSlide
             data={WRAPPED_DATA}

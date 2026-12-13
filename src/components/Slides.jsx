@@ -210,7 +210,50 @@ export function CoverSlide({ data, onStart }) {
   );
 }
 
-/* 2. Maroon & Beige — Split Portrait + Handwritten Note */
+/* 2. Maroon & Beige — Baby Sashee Scrapbook (6 Baby Photo Slots) */
+export function BabySasheeSlide({ data }) {
+  const s = data.babySashee;
+  return (
+    <div className="spread spread-hp">
+      <div className="spread-text">
+        <motion.div className="kicker" {...softRise(0.06)}>
+          <HeartSvg size={11} />
+          <span>{s.kicker}</span>
+        </motion.div>
+        <motion.h2 className="display-title" {...softRise(0.14)}>
+          {s.title}
+        </motion.h2>
+        <motion.p className="handwritten-lead" {...softRise(0.22)}>
+          “{s.handwritten}”
+        </motion.p>
+        <HeartDivider delay={0.28} />
+        <motion.p className="body-note" {...softRise(0.34)}>
+          {s.note}
+        </motion.p>
+        <motion.div className="handwritten-sig" {...softRise(0.44)}>
+          {s.signature}
+        </motion.div>
+      </div>
+
+      <div className="spread-visual visual-hp-6">
+        {s.photos.map((p, i) => (
+          <PhotoFrame
+            key={p.date}
+            src={p.src}
+            caption={p.caption}
+            date={p.date}
+            aspect="square"
+            tilt={i % 2 === 0 ? -2.2 : 2.2}
+            delay={0.16 + i * 0.07}
+            className="hp-photo-tile"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* 15. Pink & White — Split Portrait + Handwritten Note */
 export function ChapterOneSlide({ data }) {
   const s = data.chapterOne;
   return (
