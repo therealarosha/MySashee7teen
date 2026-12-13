@@ -532,8 +532,13 @@ export default function App() {
                 setSavedAnswers(answers);
                 setIsLocked(false);
               }}
-              onSkipPreview={() => {
+              onAdminBypass={(openVault) => {
                 setIsLocked(false);
+                setShowTeaser(false);
+                if (openVault) {
+                  setSavedAnswers(loadSavedAnswers());
+                  setIsAnswersVaultOpen(true);
+                }
               }}
             />
           )}

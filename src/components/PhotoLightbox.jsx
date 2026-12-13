@@ -42,7 +42,7 @@ export function PhotoLightbox({ photo, onClose }) {
                 <div className="lightbox-placeholder">
                   <HeartSvg size={42} outline />
                   <span>{photo.caption || "sashee's keepsake photo ♡"}</span>
-                  <small>ready for your real picture</small>
+                  <small>sweet 17th memory ♡</small>
                 </div>
               )}
             </div>

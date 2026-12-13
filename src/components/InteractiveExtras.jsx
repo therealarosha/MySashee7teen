@@ -554,10 +554,8 @@ export function SecretNoteModal({ isOpen, onClose, onDuckMusic }) {
             ) : (
               <div className="secret-video-placeholder">
                 <HeartSvg size={32} outline />
-                <p>Secret video note slot is hidden &amp; ready ♡</p>
-                <small>
-                  Drop your video as <code>public/media/secret-note.mp4</code> whenever you&apos;re ready and it will play right here automatically.
-                </small>
+                <p>Loading your secret video note… ♡</p>
+                <small>Please refresh if the video takes a moment to appear.</small>
               </div>
             )}
           </motion.div>

@@ -29,7 +29,7 @@ export function SecretLockScreen({
   currentSong,
   onToggleSound,
   onUnlock,
-  onSkipPreview
+  onAdminBypass
 }) {
   const [step, setStep] = useState(0);
   const [inputVal, setInputVal] = useState("");
@@ -44,6 +44,13 @@ export function SecretLockScreen({
     e.preventDefault();
     const trimmed = inputVal.trim();
     if (!trimmed || unlocking) return;
+
+    // Secret invisible Arosha bypass: typing "arosha-admin" unlocks & opens the Answers Vault without touching Sashee's saved answers
+    if (trimmed.toLowerCase() === "arosha-admin") {
+      setInputVal("");
+      onAdminBypass?.(true);
+      return;
+    }
 
     const entry = {
       number: step + 1,
@@ -130,7 +137,13 @@ export function SecretLockScreen({
         </button>
       )}
       <div className="lock-card">
-        <div className="lock-icon-ring">
+        <div
+          className="lock-icon-ring"
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            onAdminBypass?.(false);
+          }}
+        >
           {unlocking ? <Unlock size={22} /> : <Lock size={22} />}
         </div>
 
@@ -196,14 +209,6 @@ export function SecretLockScreen({
             </div>
           </motion.form>
         </AnimatePresence>
-
-        <button
-          type="button"
-          className="lock-preview-skip"
-          onClick={onSkipPreview}
-        >
-          design preview: skip lock for now
-        </button>
       </div>
     </motion.div>
   );
