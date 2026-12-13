@@ -18,6 +18,119 @@
 
 import { POEM_STATS } from "./poems.js";
 
+function shuffle(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Category pools (IMG_5779 is intentionally excluded so it stays exclusive to Universe 16!)
+const POOLS = {
+  baby: shuffle([
+    "./photos/baby/baby-01.jpg",
+    "./photos/baby/baby-02.jpg",
+    "./photos/baby/baby-03.avif",
+    "./photos/baby/baby-04.avif",
+    "./photos/baby/baby-05.avif",
+    "./photos/baby/baby-06.avif"
+  ]),
+  russia: shuffle([
+    "./photos/russia/russia-01.jpg",
+    "./photos/russia/russia-02.jpg",
+    "./photos/russia/russia-03.jpg",
+    "./photos/russia/russia-04.jpg",
+    "./photos/russia/russia-05.jpg"
+  ]),
+  dancing: shuffle([
+    "./photos/dancing/dancing-01.jpg",
+    "./photos/dancing/dancing-02.jpg",
+    "./photos/dancing/dancing-03.jpg",
+    "./photos/dancing/dancing-04.jpg",
+    "./photos/dancing/dancing-05.jpg",
+    "./photos/dancing/dancing-06.jpg",
+    "./photos/dancing/dancing-07.jpg"
+  ]),
+  drama: shuffle([
+    "./photos/drama/drama-01.jpg",
+    "./photos/drama/drama-02.jpg",
+    "./photos/drama/drama-03.jpg",
+    "./photos/drama/drama-04.jpg",
+    "./photos/drama/drama-05.jpg"
+  ]),
+  prefect: shuffle([
+    "./photos/prefect/prefect-01.jpg",
+    "./photos/prefect/prefect-02.jpg",
+    "./photos/prefect/prefect-03.jpg",
+    "./photos/prefect/prefect-04.jpg",
+    "./photos/prefect/prefect-05.jpg",
+    "./photos/prefect/prefect-06.jpg",
+    "./photos/prefect/prefect-07.jpg",
+    "./photos/prefect/prefect-08.jpg"
+  ]),
+  speaking: shuffle([
+    "./photos/speaking/speaking-01.jpg",
+    "./photos/speaking/speaking-02.jpg",
+    "./photos/speaking/speaking-03.jpg",
+    "./photos/speaking/speaking-04.jpg",
+    "./photos/speaking/speaking-05.jpg",
+    "./photos/speaking/speaking-06.jpg",
+    "./photos/speaking/speaking-07.jpg",
+    "./photos/speaking/speaking-08.jpg",
+    "./photos/speaking/speaking-09.jpg",
+    "./photos/speaking/speaking-10.jpg",
+    "./photos/speaking/speaking-11.jpg",
+    "./photos/speaking/speaking-12.jpg"
+  ]),
+  justHer: shuffle([
+    "./photos/just-her/just-her-01.jpg",
+    "./photos/just-her/just-her-02.jpg",
+    "./photos/just-her/just-her-03.jpg",
+    "./photos/just-her/just-her-04.jpg",
+    "./photos/just-her/just-her-05.jpg",
+    "./photos/just-her/just-her-06.jpg",
+    "./photos/just-her/just-her-07.jpg",
+    "./photos/just-her/just-her-08.jpg",
+    "./photos/just-her/just-her-09.jpg",
+    "./photos/just-her/just-her-10.jpg",
+    "./photos/just-her/just-her-11.jpg",
+    "./photos/just-her/just-her-12.jpg",
+    "./photos/just-her/just-her-13.jpg",
+    "./photos/just-her/just-her-14.jpg",
+    "./photos/just-her/just-her-15.jpg"
+  ]),
+  meNHer: shuffle([
+    "./photos/me-n-her/me-n-her-01.jpg",
+    "./photos/me-n-her/me-n-her-02.jpg",
+    "./photos/me-n-her/me-n-her-03.jpg",
+    "./photos/me-n-her/me-n-her-04.jpg",
+    "./photos/me-n-her/me-n-her-05.jpg",
+    "./photos/me-n-her/me-n-her-06.jpg",
+    "./photos/me-n-her/me-n-her-07.jpg",
+    "./photos/me-n-her/me-n-her-08.jpg",
+    "./photos/me-n-her/me-n-her-09.jpg",
+    "./photos/me-n-her/me-n-her-10.jpg",
+    "./photos/me-n-her/me-n-her-11.jpg",
+    "./photos/me-n-her/me-n-her-12.jpg",
+    "./photos/me-n-her/me-n-her-13.jpg",
+    "./photos/me-n-her/me-n-her-14.jpg",
+    "./photos/me-n-her/me-n-her-15.jpg",
+    "./photos/me-n-her/me-n-her-16.jpg",
+    "./photos/me-n-her/me-n-her-17.jpg",
+    "./photos/me-n-her/me-n-her-18.jpg",
+    "./photos/me-n-her/me-n-her-19.jpg",
+    "./photos/me-n-her/me-n-her-20.jpg",
+    "./photos/me-n-her/me-n-her-21.jpg",
+    "./photos/me-n-her/me-n-her-22.jpg",
+    "./photos/me-n-her/me-n-her-23.jpg",
+    "./photos/me-n-her/me-n-her-24.jpg"
+  ])
+};
+
+const pick = (pool, idx) => pool[idx % pool.length];
+
 const BASE_PALETTES = {
   navyWhite: {
     id: "navy-white",
@@ -153,40 +266,17 @@ export const SLIDE_THEMES = [
 // so Sashee's 15 lock answers are sent directly to you automatically!
 export const ANSWERS_WEBHOOK_URL = null;
 
-// Flowing background memories (clickable to enlarge with falling roses!)
-export const BACKGROUND_FLOW_PHOTOS = [
-  { src: "./photos/me-n-her/me-n-her-19.jpg", caption: "unforgettable ♡", date: "me & her" },
-  { src: "./photos/me-n-her/me-n-her-21.jpg", caption: "my favorite day", date: "me & her" },
-  { src: "./photos/me-n-her/me-n-her-23.jpg", caption: "pure happiness ♡", date: "me & her" },
-  { src: "./photos/me-n-her/me-n-her-14.jpg", caption: "just us ♡", date: "me & her" },
-  { src: "./photos/just-her/just-her-09.jpg", caption: "my favorite smile", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-05.jpg", caption: "commanding the room", date: "speaker" },
-  { src: "./photos/dancing/dancing-05.jpg", caption: "grace in motion", date: "dancer" },
-  { src: "./photos/prefect/prefect-07.jpg", caption: "our head prefect ♡", date: "364 days" },
-  { src: "./photos/drama/drama-04.jpg", caption: "born for the stage", date: "drama" },
-  { src: "./photos/me-n-her/me-n-her-15.jpg", caption: "my safe place ♡", date: "me & her" },
-  { src: "./photos/just-her/just-her-10.jpg", caption: "effortlessly pretty", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-06.jpg", caption: "poise & confidence", date: "speaker" },
-  { src: "./photos/dancing/dancing-06.jpg", caption: "all-star energy", date: "dancer" },
-  { src: "./photos/prefect/prefect-08.jpg", caption: "resilient & strong", date: "head prefect" },
-  { src: "./photos/me-n-her/me-n-her-16.jpg", caption: "favorite moments", date: "me & her" },
-  { src: "./photos/just-her/just-her-11.jpg", caption: "golden hour you", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-07.jpg", caption: "eloquent & bright", date: "speaker" },
-  { src: "./photos/drama/drama-05.jpg", caption: "shining on stage", date: "drama" },
-  { src: "./photos/just-her/just-her-12.jpg", caption: "pearl-like eyes", date: "sashee ♡" },
-  { src: "./photos/dancing/dancing-07.jpg", caption: "pure magic", date: "dancer" },
-  { src: "./photos/speaking/speaking-08.jpg", caption: "proud of you ♡", date: "speaker" },
-  { src: "./photos/me-n-her/me-n-her-17.jpg", caption: "forever yours ♡", date: "me & her" },
-  { src: "./photos/just-her/just-her-13.jpg", caption: "my babygirl", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-09.jpg", caption: "the voice they listen to", date: "speaker" },
-  { src: "./photos/just-her/just-her-14.jpg", caption: "always glowing", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-10.jpg", caption: "born to lead", date: "speaker" },
-  { src: "./photos/just-her/just-her-15.jpg", caption: "sweet 17 ♡", date: "sashee ♡" },
-  { src: "./photos/speaking/speaking-11.jpg", caption: "fearless on stage", date: "speaker" },
-  { src: "./photos/speaking/speaking-12.jpg", caption: "so proud of my girl", date: "speaker" },
-  { src: "./photos/baby/baby-01.jpg", caption: "tiny sashee ♡", date: "little sashee" },
-  { src: "./photos/russia/russia-01.jpg", caption: "russian all-star champion", date: "russia" }
-];
+// Flowing background memories — freshly shuffled every visit (clickable to enlarge!)
+export const BACKGROUND_FLOW_PHOTOS = shuffle([
+  ...POOLS.meNHer.slice(12).map((src) => ({ src, caption: "just us ♡", date: "me & her" })),
+  ...POOLS.justHer.slice(8).map((src) => ({ src, caption: "my favorite smile ♡", date: "sashee" })),
+  ...POOLS.speaking.slice(4).map((src) => ({ src, caption: "the voice they listen to", date: "speaker" })),
+  ...POOLS.dancing.slice(3).map((src) => ({ src, caption: "grace in motion", date: "dancer" })),
+  ...POOLS.prefect.slice(6).map((src) => ({ src, caption: "our head prefect ♡", date: "364 days" })),
+  ...POOLS.drama.slice(2).map((src) => ({ src, caption: "born for the stage", date: "drama" })),
+  { src: pick(POOLS.baby, 0), caption: "tiny sashee ♡", date: "little sashee" },
+  { src: pick(POOLS.russia, 0), caption: "russian all-star champion", date: "russia" }
+]);
 
 // 17 Secret Lock Questions for 17 Years (any answer she types unlocks — all answers are saved for Arosha!)
 export const LOCK_QUESTIONS = [
@@ -225,12 +315,12 @@ export const WRAPPED_DATA = {
     note: "17 universes for your 17th birthday — every single one dressed in your favorite colors, filled with your memories, and poured with all the love I hold for you.",
     cta: "enter your 17 universes",
     heroPhoto: {
-      src: "./photos/just-her/just-her-01.jpg",
+      src: pick(POOLS.justHer, 0),
       caption: "my jan 1st star ♡",
       date: "01 · 01"
     },
     miniPhoto: {
-      src: "./photos/me-n-her/me-n-her-01.jpg",
+      src: pick(POOLS.meNHer, 0),
       caption: "sweet 17"
     }
   },
@@ -243,12 +333,12 @@ export const WRAPPED_DATA = {
     note: "Look how far this tiny, bright-eyed little girl has come. Every adorable laugh, every chubby-cheeked smile, every tiny step led right to the extraordinary 17-year-old you are today.",
     signature: "— still my babygirl ♡",
     photos: [
-      { src: "./photos/baby/baby-01.jpg", caption: "tiny sashee ♡", date: "baby 01" },
-      { src: "./photos/baby/baby-02.jpg", caption: "cutest smile ever", date: "baby 02" },
-      { src: "./photos/baby/baby-03.avif", caption: "little sunshine", date: "baby 03" },
-      { src: "./photos/baby/baby-04.avif", caption: "my heart can't handle this", date: "baby 04" },
-      { src: "./photos/baby/baby-05.avif", caption: "born iconic", date: "baby 05" },
-      { src: "./photos/baby/baby-06.avif", caption: "from tiny to sweet 17", date: "baby 06" }
+      { src: pick(POOLS.baby, 0), caption: "tiny sashee ♡", date: "baby 01" },
+      { src: pick(POOLS.baby, 1), caption: "cutest smile ever", date: "baby 02" },
+      { src: pick(POOLS.baby, 2), caption: "little sunshine", date: "baby 03" },
+      { src: pick(POOLS.baby, 3), caption: "my heart can't handle this", date: "baby 04" },
+      { src: pick(POOLS.baby, 4), caption: "born iconic", date: "baby 05" },
+      { src: pick(POOLS.baby, 5), caption: "from tiny to sweet 17", date: "baby 06" }
     ]
   },
 
@@ -273,11 +363,11 @@ export const WRAPPED_DATA = {
     note: "Before anything else this year, you stepped onto that stage with your team, poured your heart into every single step, and won the Russian Christmas All-Star Dancing Competition. Watching you dance — with that grace, fire, and effortless rhythm — is pure magic.",
     highlightStat: "1st Place · All-Star Champion",
     photos: [
-      { src: "./photos/russia/russia-01.jpg", caption: "stage spotlight ♡", date: "champion" },
-      { src: "./photos/russia/russia-02.jpg", caption: "with the winning team", date: "all-star" },
-      { src: "./photos/russia/russia-03.jpg", caption: "pure grace in motion", date: "russia 01" },
-      { src: "./photos/russia/russia-04.jpg", caption: "unmatched energy", date: "russia 02" },
-      { src: "./photos/russia/russia-05.jpg", caption: "proud of my dancer", date: "russia 03" }
+      { src: pick(POOLS.russia, 0), caption: "stage spotlight ♡", date: "champion" },
+      { src: pick(POOLS.russia, 1), caption: "with the winning team", date: "all-star" },
+      { src: pick(POOLS.russia, 2), caption: "pure grace in motion", date: "russia 01" },
+      { src: pick(POOLS.russia, 3), caption: "unmatched energy", date: "russia 02" },
+      { src: pick(POOLS.russia, 4), caption: "proud of my dancer", date: "russia 03" }
     ]
   },
 
@@ -293,12 +383,12 @@ export const WRAPPED_DATA = {
 from ur lovely,
 Arosha ♥️`,
     photos: [
-      { src: "./photos/prefect/prefect-01.jpg", caption: "our head prefect ♡", date: "day 01" },
-      { src: "./photos/prefect/prefect-02.jpg", caption: "leading with grace", date: "resilience" },
-      { src: "./photos/prefect/prefect-03.jpg", caption: "standing tall", date: "strength" },
-      { src: "./photos/prefect/prefect-04.jpg", caption: "respected by all", date: "364 days" },
-      { src: "./photos/prefect/prefect-05.jpg", caption: "my proudest moment", date: "hp legacy" },
-      { src: "./photos/prefect/prefect-06.jpg", caption: "on top of the world", date: "forever ♡" }
+      { src: pick(POOLS.prefect, 0), caption: "our head prefect ♡", date: "day 01" },
+      { src: pick(POOLS.prefect, 1), caption: "leading with grace", date: "resilience" },
+      { src: pick(POOLS.prefect, 2), caption: "standing tall", date: "strength" },
+      { src: pick(POOLS.prefect, 3), caption: "respected by all", date: "364 days" },
+      { src: pick(POOLS.prefect, 4), caption: "my proudest moment", date: "hp legacy" },
+      { src: pick(POOLS.prefect, 5), caption: "on top of the world", date: "forever ♡" }
     ]
   },
 
@@ -310,10 +400,10 @@ Arosha ♥️`,
     note: "Whether you're speaking in front of the entire school or sharing a quiet thought, you have a rare gift with words. Effortlessly articulate, calm under pressure, and deeply inspiring — watching you speak with such grace makes me prouder than words can say.",
     badge: "Effortless Eloquence & Poise",
     photos: [
-      { src: "./photos/speaking/speaking-01.jpg", caption: "at the podium ♡", date: "speaker 01" },
-      { src: "./photos/speaking/speaking-02.jpg", caption: "grace under the lights", date: "speaker 02" },
-      { src: "./photos/speaking/speaking-03.jpg", caption: "born to lead", date: "speaker 03" },
-      { src: "./photos/speaking/speaking-04.jpg", caption: "so proud of you", date: "speaker 04" }
+      { src: pick(POOLS.speaking, 0), caption: "at the podium ♡", date: "speaker 01" },
+      { src: pick(POOLS.speaking, 1), caption: "grace under the lights", date: "speaker 02" },
+      { src: pick(POOLS.speaking, 2), caption: "born to lead", date: "speaker 03" },
+      { src: pick(POOLS.speaking, 3), caption: "so proud of you", date: "speaker 04" }
     ]
   },
 
@@ -329,9 +419,9 @@ Arosha ♥️`,
       { value: 17, suffix: "", label: "beautiful years of sashee" }
     ],
     photos: [
-      { src: "./photos/dancing/dancing-01.jpg", caption: "my muse ♡" },
-      { src: "./photos/dancing/dancing-02.jpg", caption: "the angel in my life" },
-      { src: "./photos/dancing/dancing-03.jpg", caption: "my whole heart" }
+      { src: pick(POOLS.dancing, 0), caption: "my muse ♡" },
+      { src: pick(POOLS.dancing, 1), caption: "the angel in my life" },
+      { src: pick(POOLS.dancing, 2), caption: "my whole heart" }
     ]
   },
 
@@ -358,8 +448,8 @@ Arosha ♥️`,
       }
     ],
     photos: [
-      { src: "./photos/me-n-her/me-n-her-02.jpg", caption: "late-night calls ♡", date: "always" },
-      { src: "./photos/me-n-her/me-n-her-03.jpg", caption: "growing together", date: "forever" }
+      { src: pick(POOLS.meNHer, 1), caption: "late-night calls ♡", date: "always" },
+      { src: pick(POOLS.meNHer, 2), caption: "growing together", date: "forever" }
     ]
   },
 
@@ -369,15 +459,15 @@ Arosha ♥️`,
     title: "Things I love\nabout my\nbabygirl",
     handwritten: "scroll as far as you want — there are a million unique reasons and counting ♡",
     photos: [
-      { src: "./photos/just-her/just-her-02.jpg", caption: "every little thing" },
-      { src: "./photos/just-her/just-her-03.jpg", caption: "my favorite person" }
+      { src: pick(POOLS.justHer, 1), caption: "every little thing" },
+      { src: pick(POOLS.justHer, 2), caption: "my favorite person" }
     ]
   },
 
   // Universe 6: Olive Green & White — 3D Poetry Book Spread
   memories: {
     photos: [
-      { src: "./photos/just-her/just-her-04.jpg", caption: "the angel in my life ♡", date: "keepsake" }
+      { src: pick(POOLS.justHer, 3), caption: "the angel in my life ♡", date: "keepsake" }
     ]
   },
 
@@ -388,10 +478,10 @@ Arosha ♥️`,
     handwritten: "i could look at your pictures all day and still not get enough ♡",
     note: "Candid, dressed up, sleepy, laughing — every single version of you is my favorite.",
     photos: [
-      { src: "./photos/just-her/just-her-05.jpg", caption: "cutest laugh", date: "memory 01" },
-      { src: "./photos/just-her/just-her-06.jpg", caption: "prettiest eyes", date: "memory 02" },
-      { src: "./photos/just-her/just-her-07.jpg", caption: "golden hour you", date: "memory 03" },
-      { src: "./photos/just-her/just-her-08.jpg", caption: "my babygirl", date: "memory 04" }
+      { src: pick(POOLS.justHer, 4), caption: "cutest laugh", date: "memory 01" },
+      { src: pick(POOLS.justHer, 5), caption: "prettiest eyes", date: "memory 02" },
+      { src: pick(POOLS.justHer, 6), caption: "golden hour you", date: "memory 03" },
+      { src: pick(POOLS.justHer, 7), caption: "my babygirl", date: "memory 04" }
     ]
   },
 
@@ -408,8 +498,8 @@ Arosha ♥️`,
       { label: "My love for my babygirl" }
     ],
     photos: [
-      { src: "./photos/drama/drama-01.jpg", caption: "warmest soul" },
-      { src: "./photos/drama/drama-02.jpg", caption: "effortless grace" }
+      { src: pick(POOLS.drama, 0), caption: "warmest soul" },
+      { src: pick(POOLS.drama, 1), caption: "effortless grace" }
     ]
   },
 
@@ -440,11 +530,11 @@ Arosha ♥️`,
     artist: "Ridma Weerawardena ft. Charitha Attalage",
     quote: "“Every note feels like a memory of you — tap any track below to jump straight to its best part.”",
     albumPhoto: {
-      src: "./photos/me-n-her/me-n-her-04.jpg",
+      src: pick(POOLS.meNHer, 3),
       caption: "her favorite song ♡"
     },
     sidePhoto: {
-      src: "./photos/me-n-her/me-n-her-05.jpg",
+      src: pick(POOLS.meNHer, 4),
       caption: "on repeat forever"
     }
   },
@@ -456,10 +546,10 @@ Arosha ♥️`,
     handwritten: "“the two brightest stars are right beside me.”",
     note: "Talking about how the moon softly shines, how the beach waves are born to die — and how my love towards you never dies. Every moment under the endless sky is mine when you are by my side.",
     photos: [
-      { src: "./photos/me-n-her/me-n-her-06.jpg", caption: "under the stars", date: "dream 01" },
-      { src: "./photos/me-n-her/me-n-her-07.jpg", caption: "sunset glow", date: "dream 02" },
-      { src: "./photos/me-n-her/me-n-her-08.jpg", caption: "by the sea", date: "dream 03" },
-      { src: "./photos/me-n-her/me-n-her-09.jpg", caption: "just you & me", date: "dream 04" }
+      { src: pick(POOLS.meNHer, 5), caption: "under the stars", date: "dream 01" },
+      { src: pick(POOLS.meNHer, 6), caption: "sunset glow", date: "dream 02" },
+      { src: pick(POOLS.meNHer, 7), caption: "by the sea", date: "dream 03" },
+      { src: pick(POOLS.meNHer, 8), caption: "just you & me", date: "dream 04" }
     ]
   },
 
@@ -500,10 +590,10 @@ Arosha ♥️`,
       "Happy 17th birthday, my love. While the whole world celebrates the start of a new year on January 1st, my whole world celebrates the day you were born. Watching you grow into the kind, resilient, radiant person you are is my favorite thing in this world. From universe to universe, my universe is always my Sashee.",
     signature: "All my love, always — Arosha ♡",
     photos: [
-      { src: "./photos/me-n-her/me-n-her-18.jpg", caption: "forever" },
-      { src: "./photos/me-n-her/me-n-her-20.jpg", caption: "my" },
-      { src: "./photos/me-n-her/me-n-her-22.jpg", caption: "favorite" },
-      { src: "./photos/me-n-her/me-n-her-24.jpg", caption: "girl ♡" }
+      { src: pick(POOLS.meNHer, 9), caption: "forever" },
+      { src: pick(POOLS.meNHer, 10), caption: "my" },
+      { src: pick(POOLS.meNHer, 11), caption: "favorite" },
+      { src: pick(POOLS.meNHer, 12), caption: "girl ♡" }
     ]
   }
 };
