@@ -36,11 +36,32 @@ function buildPages() {
   ];
 }
 
+const EGG_BURST = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i / 12) * Math.PI * 2;
+  const dist = 34 + (i % 3) * 18;
+  return {
+    id: i,
+    x: Math.cos(angle) * dist,
+    y: Math.sin(angle) * dist - 12,
+    size: 8 + (i % 3) * 3,
+    outline: i % 2 === 1
+  };
+});
+
 function InteractivePoemBody({ poemId, body, isFound, onDiscover }) {
   const egg = POEM_EASTER_EGGS[poemId];
+  const [justDiscovered, setJustDiscovered] = useState(false);
+
   if (!egg) {
     return <p className="book-poem-body">{body}</p>;
   }
+
+  const triggerDiscovery = (e) => {
+    e.stopPropagation();
+    setJustDiscovered(true);
+    onDiscover(poemId);
+    setTimeout(() => setJustDiscovered(false), 1100);
+  };
 
   const lines = body.split("\n");
   let triggerMatched = false;
@@ -62,16 +83,41 @@ function InteractivePoemBody({ poemId, body, isFound, onDiscover }) {
           return (
             <div className="poem-line-row" key={lineIdx}>
               {before}
-              <button
-                type="button"
-                className={`secret-poem-word ${isFound ? "is-discovered" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDiscover(poemId);
-                }}
-              >
-                {matched}
-              </button>
+              <span className="secret-word-anchor">
+                <motion.button
+                  type="button"
+                  className={`secret-poem-word ${isFound ? "is-discovered" : ""}`}
+                  onClick={triggerDiscovery}
+                  animate={
+                    justDiscovered
+                      ? { scale: [1, 1.28, 1.05] }
+                      : { scale: 1 }
+                  }
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {matched}
+                </motion.button>
+                {justDiscovered && (
+                  <span className="egg-burst-layer" aria-hidden="true">
+                    {EGG_BURST.map((h) => (
+                      <motion.span
+                        key={h.id}
+                        className="egg-burst-heart"
+                        initial={{ opacity: 1, scale: 0.2, x: 0, y: 0 }}
+                        animate={{
+                          opacity: 0,
+                          scale: 1.15,
+                          x: h.x,
+                          y: h.y
+                        }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <HeartSvg size={h.size} outline={h.outline} />
+                      </motion.span>
+                    ))}
+                  </span>
+                )}
+              </span>
               {after}
             </div>
           );
@@ -82,14 +128,19 @@ function InteractivePoemBody({ poemId, body, isFound, onDiscover }) {
             <div
               className="poem-line-row"
               key={lineIdx}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDiscover(poemId);
-              }}
+              onClick={triggerDiscovery}
             >
-              <span className={`acrostic-letter ${isFound ? "is-glowing" : ""}`}>
+              <motion.span
+                className={`acrostic-letter ${isFound ? "is-glowing" : ""}`}
+                animate={
+                  isFound
+                    ? { scale: [1, 1.45, 1.2], y: [0, -3, 0] }
+                    : { scale: 1 }
+                }
+                transition={{ duration: 0.55, delay: lineIdx * 0.14 }}
+              >
                 {line[0]}
-              </span>
+              </motion.span>
               {line.slice(1)}
             </div>
           );
@@ -106,12 +157,18 @@ function InteractivePoemBody({ poemId, body, isFound, onDiscover }) {
         {isFound && (
           <motion.div
             className="poem-easter-reveal"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 12, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
+            transition={{ type: "spring", stiffness: 280, damping: 20 }}
           >
-            <HeartSvg size={11} />
+            <motion.span
+              animate={{ scale: [1, 1.3, 1] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+              style={{ display: "inline-flex" }}
+            >
+              <HeartSvg size={13} />
+            </motion.span>
             <span>{egg.secret}</span>
           </motion.div>
         )}
