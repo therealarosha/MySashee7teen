@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Flame, Mail, Sparkles, Ticket, Wind, X } from "lucide-react";
+import { Check, Flame, Mail, Mic, MicOff, Sparkles, Ticket, Wind, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 /* -----------------------------------------------------------
@@ -335,7 +335,7 @@ export function VouchersAndFlipCards() {
 }
 
 /* -----------------------------------------------------------
-   3. 17 Birthday Candles with Virtual Wind-Blow Button (Universe 17)
+   3. 17 Birthday Candles — Virtual Wind Button + Visible Improved Mic Blow!
 ----------------------------------------------------------- */
 export function BirthdayCandles() {
   const [litCandles, setLitCandles] = useState(() =>
@@ -343,7 +343,14 @@ export function BirthdayCandles() {
   );
   const [isBlowing, setIsBlowing] = useState(false);
   const [windKey, setWindKey] = useState(0);
+  const [micActive, setMicActive] = useState(false);
+  const [breathLevel, setBreathLevel] = useState(0);
+  const [micHint, setMicHint] = useState("");
+
   const timersRef = useRef([]);
+  const micStreamRef = useRef(null);
+  const audioCtxRef = useRef(null);
+  const micRafRef = useRef(null);
 
   const litCount = litCandles.filter(Boolean).length;
   const allOut = litCount === 0;
@@ -353,7 +360,30 @@ export function BirthdayCandles() {
     timersRef.current = [];
   };
 
-  useEffect(() => () => clearTimers(), []);
+  const stopMic = () => {
+    cancelAnimationFrame(micRafRef.current);
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((t) => t.stop());
+      micStreamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    setMicActive(false);
+    setBreathLevel(0);
+  };
+
+  useEffect(() => {
+    if (allOut && micActive) stopMic();
+  }, [allOut, micActive]);
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+      stopMic();
+    };
+  }, []);
 
   const blowOutCandle = (idx) => {
     setLitCandles((prev) => {
@@ -370,7 +400,6 @@ export function BirthdayCandles() {
     setIsBlowing(true);
     setWindKey((k) => k + 1);
 
-    // Extinguish lit candles in a smooth left-to-right wind wave!
     const litIndices = litCandles
       .map((lit, i) => (lit ? i : -1))
       .filter((i) => i !== -1);
@@ -388,15 +417,138 @@ export function BirthdayCandles() {
     timersRef.current.push(endTimer);
   };
 
+  const toggleMicBlow = async () => {
+    if (micActive) {
+      stopMic();
+      return;
+    }
+    setMicHint("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMicHint("Mic not supported in this browser — use 'blow candles' instead ♡");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: true
+        }
+      });
+      micStreamRef.current = stream;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") await ctx.resume();
+      audioCtxRef.current = ctx;
+
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.25;
+
+      const silentGain = ctx.createGain();
+      silentGain.gain.value = 0;
+      source.connect(analyser);
+      analyser.connect(silentGain);
+      silentGain.connect(ctx.destination);
+
+      const timeData = new Float32Array(analyser.fftSize);
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      setMicActive(true);
+
+      const startTs = performance.now();
+      let baselineSum = 0;
+      let baselineCount = 0;
+      let baselineRms = 0.006;
+      let lastBlow = 0;
+      let everHeardAudio = false;
+
+      const listen = (now) => {
+        if (!micStreamRef.current) return;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+        analyser.getFloatTimeDomainData(timeData);
+        analyser.getByteFrequencyData(freqData);
+
+        let sumSq = 0;
+        let peak = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const v = Math.abs(timeData[i]);
+          if (v > peak) peak = v;
+          sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / timeData.length);
+        if (peak > 0.002) everHeardAudio = true;
+
+        let lowSum = 0;
+        for (let i = 0; i < 36; i++) lowSum += freqData[i];
+        const lowAvg = lowSum / 36;
+
+        if (now - startTs < 300) {
+          baselineSum += rms;
+          baselineCount += 1;
+          baselineRms = Math.min(0.03, (baselineSum / baselineCount) || 0.006);
+          micRafRef.current = requestAnimationFrame(listen);
+          return;
+        }
+
+        if (!everHeardAudio && now - startTs > 3500) {
+          setMicHint("Mic signal is 0% — check if your laptop mic is muted, or use 'blow candles' ♡");
+        }
+
+        const meter = Math.min(
+          100,
+          Math.round(Math.max(peak * 380, rms * 1050, (lowAvg / 80) * 100))
+        );
+        setBreathLevel(meter);
+
+        const isBlowingNow =
+          meter >= 28 || rms > Math.max(0.012, baselineRms * 2.1) || lowAvg > 22;
+
+        if (isBlowingNow && now - lastBlow > 90) {
+          lastBlow = now;
+          setWindKey((k) => k + 1);
+          const count = meter > 65 ? 3 : meter > 42 ? 2 : 1;
+          setLitCandles((prev) => {
+            const next = [...prev];
+            let blown = 0;
+            for (let i = 0; i < next.length && blown < count; i++) {
+              if (next[i]) {
+                next[i] = false;
+                blown++;
+              }
+            }
+            return blown > 0 ? next : prev;
+          });
+        }
+
+        micRafRef.current = requestAnimationFrame(listen);
+      };
+
+      micRafRef.current = requestAnimationFrame(listen);
+    } catch (err) {
+      setMicActive(false);
+      setMicHint(
+        err?.name === "NotAllowedError"
+          ? "Allow microphone permission in your browser bar — or tap 'blow candles' ♡"
+          : "Couldn't reach mic — tap 'blow candles' for the wind gust ♡"
+      );
+    }
+  };
+
   const relightAll = () => {
     clearTimers();
     setIsBlowing(false);
     setLitCandles(Array.from({ length: 17 }, () => true));
   };
 
+  const dynamicTilt = micActive ? Math.min(40, breathLevel * 0.48) : 0;
+
   return (
     <div
-      className={`finale-interactive-box ${isBlowing ? "is-wind-blowing" : ""}`}
+      className={`finale-interactive-box ${isBlowing || (micActive && breathLevel >= 22) ? "is-wind-blowing" : ""}`}
       onClick={(e) => e.stopPropagation()}
     >
       <div className="candles-header">
@@ -408,15 +560,26 @@ export function BirthdayCandles() {
         </span>
         <div className="candles-controls">
           {!allOut ? (
-            <button
-              type="button"
-              className={`candle-mini-btn is-clickable ${isBlowing ? "active" : ""}`}
-              onClick={triggerVirtualBlow}
-              disabled={isBlowing}
-            >
-              <Wind size={13} />
-              <span>{isBlowing ? "blowing…" : "blow candles"}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className={`candle-mini-btn is-clickable ${micActive ? "active" : ""}`}
+                onClick={toggleMicBlow}
+                title="Blow into your laptop microphone!"
+              >
+                {micActive ? <MicOff size={12} /> : <Mic size={12} />}
+                <span>{micActive ? "stop mic" : "use mic"}</span>
+              </button>
+              <button
+                type="button"
+                className={`candle-mini-btn is-clickable ${isBlowing ? "active" : ""}`}
+                onClick={triggerVirtualBlow}
+                disabled={isBlowing}
+              >
+                <Wind size={13} />
+                <span>{isBlowing ? "blowing…" : "blow candles"}</span>
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -429,17 +592,39 @@ export function BirthdayCandles() {
         </div>
       </div>
 
+      {/* Prominent Live Microphone Breath Meter */}
+      {micActive && !allOut && (
+        <div className="mic-live-panel">
+          <div className="mic-live-head">
+            <span className="mic-live-dot" />
+            <span>
+              {breathLevel >= 28
+                ? "WHOOSH!! blowing out candles 🌬️"
+                : "mic live — blow gently toward your laptop!"}
+            </span>
+            <strong>{breathLevel}%</strong>
+          </div>
+          <div className="breath-meter-wrap thick-meter">
+            <span
+              className="breath-meter-fill"
+              style={{ width: `${Math.max(4, breathLevel)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {micHint && <span className="mic-error-hint">{micHint}</span>}
+
       <div className="candles-stage">
-        {/* Sweeping animated SVG wind gust across the 17 candles */}
         <AnimatePresence>
-          {isBlowing && (
+          {(isBlowing || (micActive && breathLevel >= 28)) && (
             <motion.div
               key={windKey}
               className="wind-gust-overlay"
               initial={{ x: "-35%", opacity: 0 }}
               animate={{ x: "115%", opacity: [0, 0.95, 0.9, 0] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 1.55, ease: [0.22, 0.65, 0.35, 1] }}
+              transition={{ duration: 1.35, ease: [0.22, 0.65, 0.35, 1] }}
               aria-hidden="true"
             >
               <svg viewBox="0 0 260 54" fill="none" className="wind-svg">
@@ -475,7 +660,14 @@ export function BirthdayCandles() {
               onClick={() => blowOutCandle(i)}
               aria-label={`Candle ${i + 1} ${isLit ? "lit — click to blow out" : "blown out"}`}
             >
-              <span className="candle-flame" />
+              <span
+                className="candle-flame"
+                style={
+                  micActive && isLit && dynamicTilt > 2
+                    ? { transform: `skewX(-${dynamicTilt}deg) scaleY(${1 - dynamicTilt * 0.005})` }
+                    : undefined
+                }
+              />
               <span className="candle-smoke" />
               <span className="candle-wick" />
               <span className="candle-body" />

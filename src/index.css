@@ -3299,6 +3299,45 @@ body,
   color: var(--bg);
 }
 
+.candles-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mic-live-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.mic-live-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.mic-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: gentleBeat 1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.breath-meter-wrap.thick-meter {
+  height: 8px;
+}
+
 .candles-stage {
   position: relative;
   overflow: hidden;
