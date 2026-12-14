@@ -117,7 +117,7 @@ export function SecretLockScreen({
   return (
     <motion.div
       className="lock-screen-overlay"
-      initial={{ opacity: 0 }}
+      initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}

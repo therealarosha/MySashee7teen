@@ -634,121 +634,125 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        <UniverseTransition jumpState={jumpState} />
+        {!isLoading && !isMidnightSealed && !isLocked && (
+          <>
+            <UniverseTransition jumpState={jumpState} />
 
-        <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />
+            <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />
 
-        <FallingRoses />
+            <FallingRoses />
 
-        <HeartAtmosphere
-          clickHearts={clickHearts}
-          extraDense={currentIndex === TOTAL_SLIDES - 1}
-        />
+            <HeartAtmosphere
+              clickHearts={clickHearts}
+              extraDense={currentIndex === TOTAL_SLIDES - 1}
+            />
 
-      <TopBar
-        total={TOTAL_SLIDES}
-        currentIndex={currentIndex}
-        progressPct={progressPct}
-        brandLabel={WRAPPED_DATA.brandLabel}
-        themeName={theme.name}
-        isPaused={isPaused}
-        isSoundOn={isSoundOn}
-        currentSong={currentSong}
-        onSelectSlide={goToSlide}
-        onTogglePause={() => setIsPaused((p) => !p)}
-        onToggleSound={() => setIsSoundOn((s) => !s)}
-        onNextSong={handleNextSong}
-        onOpenPoems={openPoemBook}
-        onOpenTreasures={() => {
-          setIsPaused(true);
-          setIsTreasuresOpen(true);
-        }}
-        onOpenAnswersVault={() => {
-          setSavedAnswers(loadSavedAnswers());
-          setIsAnswersVaultOpen(true);
-        }}
-      />
+            <TopBar
+              total={TOTAL_SLIDES}
+              currentIndex={currentIndex}
+              progressPct={progressPct}
+              brandLabel={WRAPPED_DATA.brandLabel}
+              themeName={theme.name}
+              isPaused={isPaused}
+              isSoundOn={isSoundOn}
+              currentSong={currentSong}
+              onSelectSlide={goToSlide}
+              onTogglePause={() => setIsPaused((p) => !p)}
+              onToggleSound={() => setIsSoundOn((s) => !s)}
+              onNextSong={handleNextSong}
+              onOpenPoems={openPoemBook}
+              onOpenTreasures={() => {
+                setIsPaused(true);
+                setIsTreasuresOpen(true);
+              }}
+              onOpenAnswersVault={() => {
+                setSavedAnswers(loadSavedAnswers());
+                setIsAnswersVaultOpen(true);
+              }}
+            />
 
-      <main className="main-stage" aria-live="polite">
-        <AnimatePresence mode="wait">
-          <motion.section
-            key={currentIndex}
-            className="slide-container"
-            initial={{ opacity: 0, scale: 0.93, filter: "blur(6px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, scale: 1.06, filter: "blur(6px)" }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {renderSlide()}
-          </motion.section>
-        </AnimatePresence>
-      </main>
+            <main className="main-stage" aria-live="polite">
+              <AnimatePresence mode="wait">
+                <motion.section
+                  key={currentIndex}
+                  className="slide-container"
+                  initial={{ opacity: 0, scale: 0.93, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, scale: 1.06, filter: "blur(6px)" }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {renderSlide()}
+                </motion.section>
+              </AnimatePresence>
+            </main>
 
-      <footer className="bottom-bar">
-        <button
-          type="button"
-          className="nav-arrow-btn"
-          disabled={currentIndex === 0}
-          onClick={(e) => {
-            e.stopPropagation();
-            prevSlide();
-          }}
-          aria-label="Previous page"
-        >
-          <ChevronLeft size={18} />
-          <span>previous</span>
-        </button>
-
-        <div className="bottom-center-group">
-          <div className="bottom-hearts-nav" aria-label="Universe navigation">
-            {SLIDE_THEMES.map((t, i) => (
+            <footer className="bottom-bar">
               <button
-                key={t.id}
                 type="button"
-                className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
+                className="nav-arrow-btn"
+                disabled={currentIndex === 0}
                 onClick={(e) => {
                   e.stopPropagation();
-                  goToSlide(i);
+                  prevSlide();
                 }}
-                aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
-                title={`Universe ${i + 1}: ${t.name}`}
+                aria-label="Previous page"
               >
-                <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
+                <ChevronLeft size={18} />
+                <span>previous</span>
               </button>
-            ))}
-          </div>
-          <div
-            className="universe-motto"
-            onClick={(e) => {
-              e.stopPropagation();
-              setMottoTaps((n) => {
-                const next = n + 1;
-                if (next === 3) {
-                  triggerSiteEasterEgg("motto-secret", "17 universes, 31 poems, 86 photos — all for one girl: my Sashee ♡", true);
-                  return 0;
-                }
-                return next;
-              });
-            }}
-          >
-            from universe to universe, my universe is always my Sashee ♡
-          </div>
-        </div>
 
-        <button
-          type="button"
-          className="nav-arrow-btn"
-          disabled={currentIndex === TOTAL_SLIDES - 1}
-          onClick={(e) => {
-            e.stopPropagation();
-            nextSlide();
-          }}
-          aria-label="Next page"
-        >
-          <span>next</span>
-          <ChevronRight size={18} />
-        </button>
-      </footer>
+              <div className="bottom-center-group">
+                <div className="bottom-hearts-nav" aria-label="Universe navigation">
+                  {SLIDE_THEMES.map((t, i) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goToSlide(i);
+                      }}
+                      aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
+                      title={`Universe ${i + 1}: ${t.name}`}
+                    >
+                      <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="universe-motto"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMottoTaps((n) => {
+                      const next = n + 1;
+                      if (next === 3) {
+                        triggerSiteEasterEgg("motto-secret", "17 universes, 31 poems, 86 photos — all for one girl: my Sashee ♡", true);
+                        return 0;
+                      }
+                      return next;
+                    });
+                  }}
+                >
+                  from universe to universe, my universe is always my Sashee ♡
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="nav-arrow-btn"
+                disabled={currentIndex === TOTAL_SLIDES - 1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextSlide();
+                }}
+                aria-label="Next page"
+              >
+                <span>next</span>
+                <ChevronRight size={18} />
+              </button>
+            </footer>
+          </>
+        )}
 
       {!isLoading && !isMidnightSealed && !isLocked && !showTeaser && (
         <BabyPrinceGuide
