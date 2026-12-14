@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Copy, Download, Lock, Music, Unlock, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Lock, Music, Trash2, Unlock, Volume2, VolumeX, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
-import { loadSavedWishes } from "./TreasuresModal.jsx";
+import { loadSavedWishes, WISH_JAR_STORAGE_KEY } from "./TreasuresModal.jsx";
 
 const REACTIONS = [
   "only my Sashee would say that ♡",
@@ -12,7 +12,7 @@ const REACTIONS = [
   "keeping this answer forever ♡"
 ];
 
-export const LOCK_STORAGE_KEY = "sashee_17_secret_answers_v1";
+export const LOCK_STORAGE_KEY = "sashee_17_secret_answers_v2";
 
 export function loadSavedAnswers() {
   try {
@@ -219,9 +219,29 @@ export function SecretLockScreen({
  * Secret Arosha Viewer Modal — shows every answer Sashee typed
  * (Open by double-clicking the top-left brand heart or pressing Ctrl+Shift+A)
  */
-export function AnswersViewerModal({ isOpen, answers, onClose }) {
+export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
   const [copied, setCopied] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [wishesVersion, setWishesVersion] = useState(0);
   const wishes = isOpen ? loadSavedWishes() : [];
+  void wishesVersion;
+
+  const handleClearAll = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      setTimeout(() => setConfirmClear(false), 3500);
+      return;
+    }
+    try {
+      localStorage.removeItem(LOCK_STORAGE_KEY);
+      localStorage.removeItem(WISH_JAR_STORAGE_KEY);
+    } catch {
+      // Ignore storage error
+    }
+    setConfirmClear(false);
+    setWishesVersion((v) => v + 1);
+    onCleared?.();
+  };
 
   const formattedText = [
     ...answers.map((a) => `Q${a.number}: ${a.question}\nA: ${a.answer}`),
@@ -326,6 +346,15 @@ export function AnswersViewerModal({ isOpen, answers, onClose }) {
                 >
                   <Download size={14} />
                   <span>download .txt</span>
+                </button>
+                <button
+                  type="button"
+                  className="outline-cta"
+                  onClick={handleClearAll}
+                  title="Clear all saved answers & wishes from this browser"
+                >
+                  <Trash2 size={14} />
+                  <span>{confirmClear ? "confirm clear?" : "clear all"}</span>
                 </button>
               </div>
             )}

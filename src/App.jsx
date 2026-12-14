@@ -795,6 +795,7 @@ export default function App() {
           isOpen={isAnswersVaultOpen}
           answers={savedAnswers}
           onClose={() => setIsAnswersVaultOpen(false)}
+          onCleared={() => setSavedAnswers([])}
         />
 
         <PhotoLightbox

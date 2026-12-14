@@ -16,7 +16,7 @@ import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { SecretGuideTab } from "./SecretGuideTab.jsx";
 import { RubberOverscroll } from "./RubberOverscroll.jsx";
 
-export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v1";
+export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v2";
 const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v2";
 
 function loadGuideUnlocked() {
