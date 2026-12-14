@@ -746,7 +746,7 @@ export default function App() {
 
               <button
                 type="button"
-                className="nav-arrow-btn"
+                className="nav-arrow-btn is-next"
                 disabled={currentIndex === TOTAL_SLIDES - 1}
                 onClick={(e) => {
                   e.stopPropagation();

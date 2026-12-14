@@ -4888,3 +4888,177 @@ body,
   align-items: center;
   gap: 6px;
 }
+
+
+/* -----------------------------------------------------------
+   Treasures Popup & Bottom Navigation Bar Polish
+----------------------------------------------------------- */
+.treasures-shell {
+  width: min(1020px, 100%);
+  height: min(740px, 90vh);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.treasures-header {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 6;
+  background: var(--bg);
+  padding: 16px 26px;
+}
+
+.treasures-tabs {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+  background: var(--bg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 22px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: visible;
+}
+
+.treasure-tab-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.treasure-tab-btn.active {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+
+.treasure-tab-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  z-index: 0;
+}
+
+.treasure-tab-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.treasures-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px 34px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.treasure-tab-stage {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.treasure-tab-stage > .treasure-pane {
+  margin: auto 0;
+}
+
+.jigsaw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.jigsaw-tile.is-correct {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Polished Bottom Navigation Bar */
+.bottom-bar {
+  padding: 10px 42px 20px;
+  gap: 16px;
+}
+
+.nav-arrow-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  animation: none;
+}
+
+.nav-arrow-btn.is-next:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  animation: softTwoTonePulse 3.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.nav-arrow-btn:hover:not(:disabled) {
+  opacity: 1;
+  border-color: var(--ink);
+}
+
+.bottom-center-group {
+  gap: 6px;
+}
+
+.bottom-hearts-nav {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .treasures-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 10px 14px;
+  }
+  .treasures-body {
+    padding: 18px 16px 24px;
+  }
+  .bottom-bar {
+    padding: 8px 14px 14px;
+  }
+  .nav-arrow-btn {
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+  .bottom-hearts-nav {
+    padding: 5px 10px;
+    gap: 6px;
+  }
+}

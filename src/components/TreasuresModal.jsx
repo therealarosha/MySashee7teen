@@ -17,7 +17,7 @@ import { SecretGuideTab } from "./SecretGuideTab.jsx";
 import { RubberOverscroll } from "./RubberOverscroll.jsx";
 
 export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v1";
-const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v1";
+const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v2";
 
 function loadGuideUnlocked() {
   try {
@@ -484,17 +484,20 @@ function ScratchCardsTab() {
 /* -----------------------------------------------------------
    6. 9-Piece Best Memory Jigsaw Puzzle (IMG_5779) -> Unlocks Secret Guide!
 ----------------------------------------------------------- */
+function makeShuffledTiles() {
+  const arr = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (arr.every((v, i) => v === i)) [arr[0], arr[1]] = [arr[1], arr[0]];
+  return arr;
+}
+
 function JigsawTab({ guideUnlocked, onSolved, onOpenGuide }) {
-  const [tiles, setTiles] = useState(() => {
-    // Guaranteed solvable shuffled order of 0..8
-    const arr = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    if (arr.every((v, i) => v === i)) [arr[0], arr[1]] = [arr[1], arr[0]];
-    return arr;
-  });
+  const [tiles, setTiles] = useState(() =>
+    guideUnlocked ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : makeShuffledTiles()
+  );
   const [selected, setSelected] = useState(null);
 
   const solved = useMemo(() => tiles.every((v, i) => v === i), [tiles]);
@@ -504,11 +507,11 @@ function JigsawTab({ guideUnlocked, onSolved, onOpenGuide }) {
   );
 
   useEffect(() => {
-    if (solved) {
+    if (solved && !guideUnlocked) {
       confetti({ particleCount: 95, spread: 90, origin: { y: 0.55 } });
       onSolved?.();
     }
-  }, [solved, onSolved]);
+  }, [solved, guideUnlocked, onSolved]);
 
   const handleClick = (pos) => {
     if (solved) return;
@@ -532,11 +535,12 @@ function JigsawTab({ guideUnlocked, onSolved, onOpenGuide }) {
         {tiles.map((pieceId, pos) => {
           const r = Math.floor(pieceId / 3);
           const c = pieceId % 3;
+          const inPlace = pieceId === pos;
           return (
             <button
               key={pos}
               type="button"
-              className={`jigsaw-tile is-clickable ${selected === pos ? "is-selected" : ""} ${solved ? "is-solved" : ""}`}
+              className={`jigsaw-tile is-clickable ${selected === pos ? "is-selected" : ""} ${solved ? "is-solved" : ""} ${inPlace && !solved ? "is-correct" : ""}`}
               style={{
                 backgroundImage: "url(./photos/me-n-her/best-memory-5779.jpg)",
                 backgroundPosition: `${c * 50}% ${r * 50}%`
@@ -564,20 +568,33 @@ function JigsawTab({ guideUnlocked, onSolved, onOpenGuide }) {
             ? "“You put it back together — and broke the seal on Arosha's Complete Secret Guide! Every hidden Easter egg & how love was poured into this site is now unlocked for you ♡”"
             : "Click any two tiles to swap them until IMG_5779 snaps into place — solving this puzzle unlocks Arosha's Complete Secret Guide to every hidden Easter egg ♡"}
         </p>
-        {(solved || guideUnlocked) && (
-          <motion.button
-            type="button"
-            className="solid-cta is-clickable"
-            style={{ marginTop: 12 }}
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35 }}
-            onClick={onOpenGuide}
-          >
-            <Sparkles size={14} />
-            <span>open arosha&apos;s secret guide ♡</span>
-          </motion.button>
-        )}
+        <div className="jigsaw-actions">
+          {(solved || guideUnlocked) && (
+            <motion.button
+              type="button"
+              className="solid-cta is-clickable pulse-cta"
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+              onClick={onOpenGuide}
+            >
+              <Sparkles size={14} />
+              <span>open arosha&apos;s secret guide ♡</span>
+            </motion.button>
+          )}
+          {solved && (
+            <button
+              type="button"
+              className="outline-cta is-clickable"
+              onClick={() => {
+                setTiles(makeShuffledTiles());
+                setSelected(null);
+              }}
+            >
+              shuffle again
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -870,44 +887,65 @@ export function TreasuresModal({
             </div>
 
             <nav className="treasures-tabs" aria-label="Treasures sections">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`treasure-tab-btn is-clickable ${activeTab === t.id ? "active" : ""}`}
-                  onClick={() => setActiveTab(t.id)}
-                >
-                  {t.id === "guide" && !isGuideUnlocked && (
-                    <Lock size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                  )}
-                  {t.label}
-                  {t.id === "guide" && isGuideUnlocked ? " ♡" : ""}
-                </button>
-              ))}
+              {TABS.map((t) => {
+                const isActive = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`treasure-tab-btn is-clickable ${isActive ? "active" : ""}`}
+                    onClick={() => setActiveTab(t.id)}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="treasureActiveTabPill"
+                        className="treasure-tab-pill-bg"
+                        transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      />
+                    )}
+                    <span className="treasure-tab-inner">
+                      {t.id === "guide" && !isGuideUnlocked && <Lock size={10} />}
+                      <span>{t.label}</span>
+                      {t.id === "guide" && isGuideUnlocked && <span>♡</span>}
+                    </span>
+                  </button>
+                );
+              })}
             </nav>
 
             <RubberOverscroll className="treasures-body">
-              {activeTab === "time" && <TimeTogetherTab />}
-              {activeTab === "sky" && <BirthdaySkyTab />}
-              {activeTab === "constellation" && <ConstellationTab />}
-              {activeTab === "quiz" && <UsQuizTab />}
-              {activeTab === "scratch" && <ScratchCardsTab />}
-              {activeTab === "jigsaw" && (
-                <JigsawTab
-                  guideUnlocked={isGuideUnlocked}
-                  onSolved={handlePuzzleSolved}
-                  onOpenGuide={() => setActiveTab("guide")}
-                />
-              )}
-              {activeTab === "guide" && (
-                <SecretGuideTab
-                  isUnlocked={isGuideUnlocked}
-                  onJumpToPuzzle={() => setActiveTab("jigsaw")}
-                />
-              )}
-              {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
-              {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
-              {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  className="treasure-tab-stage"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  {activeTab === "time" && <TimeTogetherTab />}
+                  {activeTab === "sky" && <BirthdaySkyTab />}
+                  {activeTab === "constellation" && <ConstellationTab />}
+                  {activeTab === "quiz" && <UsQuizTab />}
+                  {activeTab === "scratch" && <ScratchCardsTab />}
+                  {activeTab === "jigsaw" && (
+                    <JigsawTab
+                      guideUnlocked={isGuideUnlocked}
+                      onSolved={handlePuzzleSolved}
+                      onOpenGuide={() => setActiveTab("guide")}
+                    />
+                  )}
+                  {activeTab === "guide" && (
+                    <SecretGuideTab
+                      isUnlocked={isGuideUnlocked}
+                      onJumpToPuzzle={() => setActiveTab("jigsaw")}
+                    />
+                  )}
+                  {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
+                  {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
+                  {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
+                </motion.div>
+              </AnimatePresence>
             </RubberOverscroll>
           </motion.div>
         </motion.div>
