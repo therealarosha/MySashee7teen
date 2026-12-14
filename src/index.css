@@ -3778,6 +3778,637 @@ body,
   }
 }
 
+/* -----------------------------------------------------------
+   Midnight Unlock Gate (Jan 1st 12:00 AM)
+----------------------------------------------------------- */
+.midnight-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 165;
+  background-color: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.midnight-card {
+  width: min(680px, 100%);
+  padding: 48px 42px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.midnight-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.midnight-title {
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 500;
+  line-height: 1.04;
+}
+
+.midnight-handwritten {
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 2.2vw, 28px);
+  color: var(--muted);
+  max-width: 520px;
+}
+
+.midnight-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 6px;
+}
+
+.clock-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.clock-num {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.2vw, 44px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.clock-lbl {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.clock-sep {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  opacity: 0.45;
+}
+
+.midnight-seal {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* -----------------------------------------------------------
+   Subtle Floating Site Easter Egg Toast
+----------------------------------------------------------- */
+.easter-toast {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 195;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 92vw;
+  pointer-events: none;
+}
+
+.easter-toast-badge {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.easter-toast-msg {
+  font-family: var(--font-hand);
+  font-size: 21px;
+}
+
+/* -----------------------------------------------------------
+   Uncluttered Treasures Studio Modal
+----------------------------------------------------------- */
+.treasures-backdrop {
+  z-index: 170;
+  padding: 20px;
+}
+
+.treasures-shell {
+  width: min(980px, 100%);
+  height: min(700px, 88vh);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 36px 95px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.treasures-header {
+  padding: 18px 26px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.treasures-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.treasures-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.treasure-tab-btn {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.treasure-tab-btn:hover {
+  opacity: 1;
+}
+
+.treasure-tab-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+
+.treasures-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.treasure-pane {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.center-pane {
+  align-items: center;
+  text-align: center;
+  max-width: 620px;
+}
+
+.sky-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+
+.treasure-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.treasure-heading-sm {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.treasure-sub {
+  font-family: var(--font-hand);
+  font-size: 24px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.treasure-mini-sub {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.treasure-footnote {
+  font-family: var(--font-hand);
+  font-size: 21px;
+  color: var(--muted);
+}
+
+.treasure-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sky-svg,
+.constellation-svg {
+  width: min(330px, 100%);
+  margin: 0 auto;
+  display: block;
+  color: var(--ink);
+}
+
+.sky-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sky-coords {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.constellation-done {
+  font-family: var(--font-hand);
+  font-size: 23px;
+}
+
+/* Quiz */
+.quiz-q {
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+
+.quiz-options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.quiz-opt-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.quiz-opt-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+.quiz-opt-btn.is-right {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.quiz-opt-btn.is-wrong {
+  opacity: 0.45;
+}
+
+/* Scratch Cards */
+.scratch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.scratch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scratch-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.scratch-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.scratch-caption {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 9-Piece Best Memory Jigsaw */
+.jigsaw-board {
+  width: min(320px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.jigsaw-tile {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-size: 300% 300%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jigsaw-tile.is-selected {
+  transform: scale(0.93);
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+
+.jigsaw-tile.is-solved {
+  border-color: transparent;
+}
+
+/* 18th Birthday Time Capsule */
+.capsule-seal-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+.capsule-letter {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.72;
+}
+
+.capsule-countdown-pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Sweet 17 Wish Jar */
+.wish-jar-visual {
+  display: grid;
+  place-items: center;
+}
+
+.glass-jar {
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jar-lid {
+  width: 116px;
+  height: 20px;
+  border-radius: 6px 6px 2px 2px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+}
+
+.jar-body {
+  position: relative;
+  width: 184px;
+  height: 224px;
+  border-radius: 26px 26px 34px 34px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.falling-wish-star {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.jar-stars-pile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.jar-star-dot {
+  font-size: 20px;
+  color: var(--ink);
+  animation: gentleBeat 2.4s ease-in-out infinite;
+}
+
+.jar-empty-hint {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.wish-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.wish-input {
+  text-align: left;
+  font-size: 21px;
+  padding: 12px 14px;
+}
+
+/* Voice-Note Gallery */
+.vn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.vn-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.vn-card:hover {
+  transform: translateY(-2px);
+}
+
+.vn-card.is-playing {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.vn-card span {
+  font-family: var(--font-serif);
+  font-size: 20px;
+}
+
+.vn-card small {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.vn-fallback-whisper {
+  margin-top: 10px;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  color: var(--muted);
+}
+
+/* -----------------------------------------------------------
+   Phone-Friendly Vertical Responsive Mode (<= 768px)
+----------------------------------------------------------- */
+@media (max-width: 768px) {
+  .ambient-photo-flow {
+    display: none;
+  }
+  .top-bar {
+    padding: 14px 16px 0;
+  }
+  .top-bar-right {
+    gap: 6px;
+  }
+  .now-playing-pill span {
+    display: none;
+  }
+  .poems-pill-btn {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .bottom-bar {
+    padding: 12px 16px 18px;
+  }
+  .bottom-hearts-nav {
+    gap: 5px;
+  }
+  .universe-motto {
+    font-size: 14px;
+    text-align: center;
+  }
+  .midnight-card,
+  .lock-card,
+  .teaser-card {
+    padding: 28px 20px;
+  }
+  .midnight-clock {
+    gap: 6px;
+  }
+  .clock-unit {
+    min-width: 58px;
+    padding: 10px 6px;
+  }
+  .sky-pane,
+  .vn-grid,
+  .visual-dance-5,
+  .visual-hp-6 {
+    grid-template-columns: 1fr;
+  }
+  .scratch-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .treasures-shell {
+    height: 92vh;
+  }
+  .treasures-body {
+    padding: 18px 16px;
+    align-items: flex-start;
+  }
+}
+
 /* Keyframes */
 @keyframes gentleBeat {
   0%, 100% { transform: scale(1); }

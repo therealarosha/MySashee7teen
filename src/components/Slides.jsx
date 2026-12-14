@@ -191,7 +191,7 @@ function JanFirstPill() {
 }
 
 /* 1. Navy Blue & White — Jan 1st Cover Split */
-export function CoverSlide({ data, onStart }) {
+export function CoverSlide({ data, onStart, onEasterEgg }) {
   const c = data.cover;
   return (
     <div className="spread spread-cover">
@@ -201,7 +201,14 @@ export function CoverSlide({ data, onStart }) {
           <HeartSvg size={11} />
           <span>{c.kicker}</span>
         </motion.div>
-        <motion.h1 className="display-title display-hero" {...softRise(0.14)}>
+        <motion.h1
+          className="display-title display-hero"
+          {...softRise(0.14)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onEasterEgg?.("cover-title", "Happy 17th Birthday, Babygirl — forever yours, Arosha ♡");
+          }}
+        >
           {c.title}
         </motion.h1>
         <motion.p className="handwritten-lead" {...softRise(0.24)}>
@@ -228,7 +235,14 @@ export function CoverSlide({ data, onStart }) {
       </div>
 
       <div className="spread-visual visual-cover">
-        <span className="watermark-num" aria-hidden="true">
+        <span
+          className="watermark-num"
+          style={{ pointerEvents: "auto" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onEasterEgg?.("watermark-17", "17 years ago on Jan 1st, 2010 — my whole universe began ♡");
+          }}
+        >
           17
         </span>
         <PhotoFrame
@@ -253,46 +267,111 @@ export function CoverSlide({ data, onStart }) {
   );
 }
 
-/* 2. Maroon & Beige — Baby Sashee Scrapbook (6 Baby Photo Slots) */
+/* 2. Maroon & Beige — Baby Sashee Scrapbook (6 Baby Photo Slots + Letter from 2010 Baby Sashee) */
 export function BabySasheeSlide({ data }) {
   const s = data.babySashee;
+  const [babyLetterOpen, setBabyLetterOpen] = useState(false);
+
   return (
-    <div className="spread spread-hp">
-      <div className="spread-text">
-        <motion.div className="kicker" {...softRise(0.06)}>
-          <HeartSvg size={11} />
-          <span>{s.kicker}</span>
-        </motion.div>
-        <motion.h2 className="display-title" {...softRise(0.14)}>
-          {s.title}
-        </motion.h2>
-        <motion.p className="handwritten-lead" {...softRise(0.22)}>
-          “{s.handwritten}”
-        </motion.p>
-        <HeartDivider delay={0.28} />
-        <motion.p className="body-note" {...softRise(0.34)}>
-          {s.note}
-        </motion.p>
-        <motion.div className="handwritten-sig" {...softRise(0.44)}>
-          {s.signature}
-        </motion.div>
+    <>
+      <div className="spread spread-hp">
+        <div className="spread-text">
+          <motion.div className="kicker" {...softRise(0.06)}>
+            <HeartSvg size={11} />
+            <span>{s.kicker}</span>
+          </motion.div>
+          <motion.h2 className="display-title" {...softRise(0.14)}>
+            {s.title}
+          </motion.h2>
+          <motion.p className="handwritten-lead" {...softRise(0.22)}>
+            “{s.handwritten}”
+          </motion.p>
+          <HeartDivider delay={0.28} />
+          <motion.p className="body-note" {...softRise(0.34)}>
+            {s.note}
+          </motion.p>
+          <motion.div className="handwritten-sig" {...softRise(0.4)}>
+            {s.signature}
+          </motion.div>
+
+          <motion.button
+            type="button"
+            className="outline-cta"
+            {...softRise(0.46)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setBabyLetterOpen(true);
+            }}
+          >
+            <Mail size={14} />
+            <span>letter from 2010 baby sashee ♡</span>
+          </motion.button>
+        </div>
+
+        <div className="spread-visual visual-hp-6">
+          {s.photos.map((p, i) => (
+            <PhotoFrame
+              key={p.date}
+              src={p.src}
+              caption={p.caption}
+              date={p.date}
+              aspect="square"
+              tilt={i % 2 === 0 ? -2.2 : 2.2}
+              delay={0.16 + i * 0.07}
+              className="hp-photo-tile"
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="spread-visual visual-hp-6">
-        {s.photos.map((p, i) => (
-          <PhotoFrame
-            key={p.date}
-            src={p.src}
-            caption={p.caption}
-            date={p.date}
-            aspect="square"
-            tilt={i % 2 === 0 ? -2.2 : 2.2}
-            delay={0.16 + i * 0.07}
-            className="hp-photo-tile"
-          />
-        ))}
-      </div>
-    </div>
+      <AnimatePresence>
+        {babyLetterOpen && (
+          <motion.div
+            className="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setBabyLetterOpen(false);
+            }}
+          >
+            <motion.div
+              className="envelope-letter-modal"
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setBabyLetterOpen(false)}
+                aria-label="Close letter"
+              >
+                <X size={16} />
+              </button>
+              <div className="kicker" style={{ marginBottom: 8 }}>
+                <HeartSvg size={11} />
+                <span>from january 1st, 2010 → january 1st, 2027</span>
+              </div>
+              <h3 className="envelope-modal-title">Dear 17-Year-Old Me ♡</h3>
+              <div className="heart-divider" style={{ margin: "14px 0 18px" }}>
+                <span className="divider-line" />
+                <HeartSvg size={12} />
+                <span className="divider-line" />
+              </div>
+              <p className="envelope-modal-body">
+                Hi big me!! Look at us — we actually made it to Sweet 17! I heard you won a whole Russian Christmas All-Star dancing competition, survived 364 days as the strongest Head Prefect ever, and still make everyone smile the second you walk into a room. Don&apos;t ever lose our tiny laugh, okay? Keep being kind, keep being brave, and keep letting the people who adore you love you with their whole hearts. I&apos;m so proud of who we grew up to be! ♡
+              </p>
+              <div className="handwritten-sig" style={{ marginTop: 18 }}>
+                — love, tiny 2010 Sashee ♡
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 

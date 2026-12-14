@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import confetti from "canvas-confetti";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   ANSWERS_WEBHOOK_URL,
@@ -44,6 +45,8 @@ import { SummaryModal } from "./components/SummaryModal.jsx";
 import { PoemBookModal } from "./components/PoemBookModal.jsx";
 import { HeartLoader } from "./components/HeartLoader.jsx";
 import { BabyPrinceGuide, TourTeaserOverlay } from "./components/BabyPrinceGuide.jsx";
+import { isBeforeMidnightUnlock, MidnightGate } from "./components/MidnightGate.jsx";
+import { TreasuresModal } from "./components/TreasuresModal.jsx";
 import {
   JUMP_SWITCH_MS,
   JUMP_TOTAL_MS,
@@ -60,8 +63,16 @@ export default function App() {
   const [currentSongId, setCurrentSongId] = useState(UNIVERSE_SONG_MAP[0]);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMidnightSealed, setIsMidnightSealed] = useState(() => isBeforeMidnightUnlock());
   const [isLocked, setIsLocked] = useState(true);
   const [showTeaser, setShowTeaser] = useState(true);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [isTreasuresOpen, setIsTreasuresOpen] = useState(false);
+  const [easterToast, setEasterToast] = useState(null);
+  const [foundSiteEggs, setFoundSiteEggs] = useState(() => new Set());
+  const [mottoTaps, setMottoTaps] = useState(0);
+  const keyBufferRef = useRef("");
+  const toastTimerRef = useRef(null);
   const [savedAnswers, setSavedAnswers] = useState(() => loadSavedAnswers());
   const [isAnswersVaultOpen, setIsAnswersVaultOpen] = useState(() => {
     try {
@@ -394,7 +405,29 @@ export default function App() {
     return () => cancelAnimationFrame(rafId);
   }, [isPaused, currentIndex, goToSlide]);
 
-  // Keyboard navigation + Ctrl+Shift+A secret shortcut for Arosha's Answers Vault
+  const triggerSiteEasterEgg = useCallback((id, message, withFireworks = false) => {
+    setFoundSiteEggs((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      setEasterToast({ count: next.size, message });
+      return next;
+    });
+    if (withFireworks) {
+      confetti({
+        particleCount: 85,
+        spread: 85,
+        origin: { y: 0.55 },
+        colors: ["#ffffff", "#ffd166", "#ff8fab", "#a8dadc"]
+      });
+    }
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setEasterToast(null), 4200);
+  }, []);
+
+  // Global keyboard shortcuts:
+  // 1) Type "mysashee" anywhere (NOT in a text field) -> silent Arosha unlock past Midnight Gate & Lock!
+  // 2) Secret typed Easter eggs: iloveyou, angel, jan1, sweet17, queen, star, babyprince
+  // 3) Ctrl+Shift+A -> Arosha's Answers & Wish Jar Vault
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
@@ -403,7 +436,44 @@ export default function App() {
         setIsAnswersVaultOpen((v) => !v);
         return;
       }
-      if (isLocked) return;
+
+      const tag = document.activeElement?.tagName?.toLowerCase();
+      const isTypingInField = tag === "input" || tag === "textarea";
+
+      if (!isTypingInField && e.key.length === 1 && /^[a-z0-9]$/i.test(e.key)) {
+        keyBufferRef.current = (keyBufferRef.current + e.key.toLowerCase()).slice(-16);
+        const buf = keyBufferRef.current;
+
+        if (buf.endsWith("mysashee")) {
+          keyBufferRef.current = "";
+          setAdminUnlocked(true);
+          setIsMidnightSealed(false);
+          setIsLocked(false);
+          setShowTeaser(false);
+          return;
+        }
+        if (buf.endsWith("iloveyou")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-iloveyou", "I love you until the sun rises from the west and sets in the east ♡", true);
+        } else if (buf.endsWith("angel")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-angel", "My Angel in every single universe — shining brighter than any star ♡", true);
+        } else if (buf.endsWith("jan1") || buf.endsWith("sweet17")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-jan1", "January 1st · Happy Sweet 17th & Happy New Year, Sashee ♡", true);
+        } else if (buf.endsWith("queen")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-queen", "She is no conqueror, no queen — simply the person I love ♡");
+        } else if (buf.endsWith("star")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-star", "The Evening Star is never missing when you're here ♡", true);
+        } else if (buf.endsWith("babyprince")) {
+          keyBufferRef.current = "";
+          triggerSiteEasterEgg("word-prince", "Your little Baby Prince is always right here by your side ♡");
+        }
+      }
+
+      if (isMidnightSealed || isLocked || isTypingInField) return;
       if (e.key === "ArrowRight") nextSlide();
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === " ") {
@@ -413,13 +483,14 @@ export default function App() {
       if (e.key === "Escape") {
         setIsSummaryOpen(false);
         setIsPoemBookOpen(false);
+        setIsTreasuresOpen(false);
         setIsAnswersVaultOpen(false);
         setEnlargedPhoto(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isLocked, nextSlide, prevSlide]);
+  }, [isMidnightSealed, isLocked, nextSlide, prevSlide, triggerSiteEasterEgg]);
 
   const themeVars = {
     "--bg": theme.bg,
@@ -443,7 +514,13 @@ export default function App() {
   const renderSlide = () => {
     switch (currentIndex) {
       case 0:
-        return <CoverSlide data={WRAPPED_DATA} onStart={() => goToSlide(1)} />;
+        return (
+          <CoverSlide
+            data={WRAPPED_DATA}
+            onStart={() => goToSlide(1)}
+            onEasterEgg={triggerSiteEasterEgg}
+          />
+        );
       case 1:
         return <BabySasheeSlide data={WRAPPED_DATA} />;
       case 2:
@@ -521,7 +598,13 @@ export default function App() {
         {isLoading && <HeartLoader onComplete={() => setIsLoading(false)} />}
 
         <AnimatePresence>
-          {!isLoading && isLocked && (
+          {!isLoading && isMidnightSealed && (
+            <MidnightGate onUnlock={() => setIsMidnightSealed(false)} />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {!isLoading && !isMidnightSealed && isLocked && (
             <SecretLockScreen
               questions={LOCK_QUESTIONS}
               webhookUrl={ANSWERS_WEBHOOK_URL}
@@ -533,6 +616,7 @@ export default function App() {
                 setIsLocked(false);
               }}
               onAdminBypass={(openVault) => {
+                setAdminUnlocked(true);
                 setIsLocked(false);
                 setShowTeaser(false);
                 if (openVault) {
@@ -545,7 +629,7 @@ export default function App() {
         </AnimatePresence>
 
         <AnimatePresence>
-          {!isLoading && !isLocked && showTeaser && (
+          {!isLoading && !isMidnightSealed && !isLocked && showTeaser && (
             <TourTeaserOverlay onBegin={() => setShowTeaser(false)} />
           )}
         </AnimatePresence>
@@ -575,6 +659,10 @@ export default function App() {
         onToggleSound={() => setIsSoundOn((s) => !s)}
         onNextSong={handleNextSong}
         onOpenPoems={openPoemBook}
+        onOpenTreasures={() => {
+          setIsPaused(true);
+          setIsTreasuresOpen(true);
+        }}
         onOpenAnswersVault={() => {
           setSavedAnswers(loadSavedAnswers());
           setIsAnswersVaultOpen(true);
@@ -629,7 +717,20 @@ export default function App() {
               </button>
             ))}
           </div>
-          <div className="universe-motto">
+          <div
+            className="universe-motto"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMottoTaps((n) => {
+                const next = n + 1;
+                if (next === 3) {
+                  triggerSiteEasterEgg("motto-secret", "17 universes, 31 poems, 86 photos — all for one girl: my Sashee ♡", true);
+                  return 0;
+                }
+                return next;
+              });
+            }}
+          >
             from universe to universe, my universe is always my Sashee ♡
           </div>
         </div>
@@ -649,9 +750,36 @@ export default function App() {
         </button>
       </footer>
 
-      {!isLoading && !isLocked && !showTeaser && (
-        <BabyPrinceGuide universeIndex={currentIndex} />
+      {!isLoading && !isMidnightSealed && !isLocked && !showTeaser && (
+        <BabyPrinceGuide
+          universeIndex={currentIndex}
+          onEasterEgg={triggerSiteEasterEgg}
+        />
       )}
+
+      {/* Subtle Floating Easter Egg Discovery Toast */}
+      <AnimatePresence>
+        {easterToast && (
+          <motion.div
+            className="easter-toast"
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35 }}
+          >
+            <span className="easter-toast-badge">secret #{easterToast.count} found ✨</span>
+            <span className="easter-toast-msg">{easterToast.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <TreasuresModal
+        isOpen={isTreasuresOpen}
+        onClose={() => setIsTreasuresOpen(false)}
+        webhookUrl={ANSWERS_WEBHOOK_URL}
+        adminUnlocked={adminUnlocked}
+        onDuckMusic={handleDuckMusic}
+      />
 
       <SummaryModal
         isOpen={isSummaryOpen}

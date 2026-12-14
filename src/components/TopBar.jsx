@@ -1,4 +1,4 @@
-import { BookOpen, Music, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, Music, Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { POEM_STATS } from "../data/poems.js";
 
@@ -16,6 +16,7 @@ export function TopBar({
   onToggleSound,
   onNextSong,
   onOpenPoems,
+  onOpenTreasures,
   onOpenAnswersVault
 }) {
   return (
@@ -79,6 +80,18 @@ export function TopBar({
               <span>{currentSong.shortTitle}</span>
             </button>
           )}
+          <button
+            type="button"
+            className="poems-pill-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenTreasures?.();
+            }}
+            title="Open Sashee's Secret Treasures (Quiz, Sky Map, Scratch Cards, Wish Jar & more!)"
+          >
+            <Sparkles size={13} />
+            <span>treasures</span>
+          </button>
           <button
             type="button"
             className="poems-pill-btn"

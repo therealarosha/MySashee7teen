@@ -101,8 +101,9 @@ export function TourTeaserOverlay({ onBegin }) {
   );
 }
 
-export function BabyPrinceGuide({ universeIndex }) {
+export function BabyPrinceGuide({ universeIndex, onEasterEgg }) {
   const [open, setOpen] = useState(true);
+  const [taps, setTaps] = useState(0);
   const whisper = PRINCE_WHISPERS[universeIndex] || PRINCE_WHISPERS[0];
 
   // Show whisper on each new universe, then tuck away gently after 6.5s so view stays unobstructed
@@ -139,7 +140,17 @@ export function BabyPrinceGuide({ universeIndex }) {
       <button
         type="button"
         className="prince-avatar-btn is-clickable"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOpen((v) => !v);
+          setTaps((n) => {
+            const next = n + 1;
+            if (next === 3) {
+              onEasterEgg?.("baby-prince-tickle", "hey! that tickles, my princess! your little baby prince loves you ♡");
+              return 0;
+            }
+            return next;
+          });
+        }}
         title={open ? "Hide Baby Prince note" : "Hear from Baby Prince ♡"}
         aria-label="Toggle Baby Prince guide message"
       >

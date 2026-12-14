@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Copy, Download, Lock, Music, Unlock, Volume2, VolumeX, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { loadSavedWishes } from "./TreasuresModal.jsx";
 
 const REACTIONS = [
   "only my Sashee would say that ♡",
@@ -220,10 +221,14 @@ export function SecretLockScreen({
  */
 export function AnswersViewerModal({ isOpen, answers, onClose }) {
   const [copied, setCopied] = useState(false);
+  const wishes = isOpen ? loadSavedWishes() : [];
 
-  const formattedText = answers
-    .map((a) => `Q${a.number}: ${a.question}\nA: ${a.answer}`)
-    .join("\n\n");
+  const formattedText = [
+    ...answers.map((a) => `Q${a.number}: ${a.question}\nA: ${a.answer}`),
+    ...(wishes.length
+      ? ["\n--- SWEET 17 WISH JAR ---", ...wishes.map((w, i) => `Wish #${i + 1} (${w.at}): ${w.text}`)]
+      : [])
+  ].join("\n\n");
 
   const handleCopy = async () => {
     try {
@@ -279,11 +284,11 @@ export function AnswersViewerModal({ isOpen, answers, onClose }) {
             </div>
             <h2 className="answers-modal-title">Sashee&apos;s 17 Answers</h2>
 
-            {answers.length === 0 ? (
+            {answers.length === 0 && wishes.length === 0 ? (
               <p className="answers-empty">
-                No answers recorded on this browser yet. Once Sashee unlocks the
-                17 questions, every answer she types is saved here and sent
-                straight to your webhook when configured.
+                No answers or wishes recorded on this browser yet. Once Sashee
+                unlocks the 17 questions or drops a wish in the Wish Jar, they
+                appear right here.
               </p>
             ) : (
               <div className="answers-scroll-list">
@@ -295,10 +300,16 @@ export function AnswersViewerModal({ isOpen, answers, onClose }) {
                     <div className="answer-a">“{a.answer}”</div>
                   </div>
                 ))}
+                {wishes.map((w, idx) => (
+                  <div className="answer-item" key={w.id || idx}>
+                    <div className="answer-q">★ Wish Jar #{idx + 1} · {w.at}</div>
+                    <div className="answer-a">“{w.text}”</div>
+                  </div>
+                ))}
               </div>
             )}
 
-            {answers.length > 0 && (
+            {(answers.length > 0 || wishes.length > 0) && (
               <div className="answers-actions">
                 <button
                   type="button"
