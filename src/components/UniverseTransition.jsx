@@ -3,16 +3,49 @@ import { AnimatePresence, motion } from "framer-motion";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 export const JUMP_TOTAL_MS = 2450;
-export const JUMP_SWITCH_MS = 1050;
+export const JUMP_SWITCH_MS = 1150;
+
+function hexToRgb(hex) {
+  if (!hex || typeof hex !== "string") return [255, 255, 255];
+  const clean = hex.replace("#", "").trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean;
+  const num = parseInt(full, 16);
+  if (Number.isNaN(num)) return [255, 255, 255];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function lerpRgb(c1, c2, t) {
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 export function UniverseTransition({ jumpState }) {
   const canvasRef = useRef(null);
+  const overlayRef = useRef(null);
+  const messageRef = useRef(null);
 
   useEffect(() => {
     if (!jumpState) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
+
+    const fromBgRgb = hexToRgb(jumpState.fromBg || "#15233E");
+    const toBgRgb = hexToRgb(jumpState.toBg || "#15233E");
+    const fromInkRgb = hexToRgb(jumpState.fromInk || "#FFFFFF");
+    const toInkRgb = hexToRgb(jumpState.toInk || "#FFFFFF");
 
     let rafId;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -43,15 +76,27 @@ export function UniverseTransition({ jumpState }) {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / JUMP_TOTAL_MS, 1);
 
+      // Continuously morph two-tone colors across the middle of the jump (zero snap!)
+      const colorProgress = Math.min(Math.max((t - 0.18) / 0.58, 0), 1);
+      const smoothColorT = easeInOutCubic(colorProgress);
+      const liveBg = lerpRgb(fromBgRgb, toBgRgb, smoothColorT);
+      const liveInk = lerpRgb(fromInkRgb, toInkRgb, smoothColorT);
+
+      if (overlayRef.current) {
+        overlayRef.current.style.backgroundColor = liveBg;
+        overlayRef.current.style.color = liveInk;
+      }
+      if (messageRef.current) {
+        messageRef.current.style.color = liveInk;
+        messageRef.current.style.backgroundColor = liveBg;
+        messageRef.current.style.borderColor = liveInk;
+      }
+
       const w = window.innerWidth;
       const h = window.innerHeight;
       const cx = w / 2;
       const cy = h / 2;
       const spread = Math.max(w, h) * 0.72;
-
-      // Read current 2-tone ink color dynamically so stars morph color mid-jump
-      const ink =
-        getComputedStyle(canvas).getPropertyValue("--ink").trim() || "#ffffff";
 
       ctx.clearRect(0, 0, w, h);
 
@@ -77,7 +122,7 @@ export function UniverseTransition({ jumpState }) {
       if (t < 0.12) globalAlpha = t / 0.12;
       else if (t > 0.82) globalAlpha = (1 - t) / 0.18;
 
-      ctx.strokeStyle = ink;
+      ctx.strokeStyle = liveInk;
       ctx.lineCap = "round";
 
       for (let i = 0; i < stars.length; i++) {
@@ -132,29 +177,40 @@ export function UniverseTransition({ jumpState }) {
     <AnimatePresence>
       {jumpState && (
         <motion.div
+          ref={overlayRef}
           key={jumpState.key}
           className="hyperspace-overlay"
+          style={{
+            backgroundColor: jumpState.fromBg,
+            color: jumpState.fromInk
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
+          transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
           aria-live="polite"
         >
           <canvas ref={canvasRef} className="hyperspace-canvas" />
 
-          {/* Minimal 2-tone hyperspace center message — held long enough to read comfortably */}
+          {/* Minimal 2-tone hyperspace center message — smoothly morphs color with zero snap */}
           <motion.div
+            ref={messageRef}
             className="hyperspace-message"
-            initial={{ opacity: 0, scale: 0.92, y: 12 }}
+            style={{
+              backgroundColor: jumpState.fromBg,
+              color: jumpState.fromInk,
+              borderColor: jumpState.fromInk
+            }}
+            initial={{ opacity: 0, scale: 0.93, y: 12 }}
             animate={{
               opacity: [0, 1, 1, 0],
-              scale: [0.92, 1, 1.02, 1.06],
-              y: [12, 0, 0, -10]
+              scale: [0.93, 1, 1.015, 1.05],
+              y: [12, 0, 0, -8]
             }}
             transition={{
               duration: JUMP_TOTAL_MS / 1000,
               times: [0, 0.2, 0.78, 1],
-              ease: [0.22, 1, 0.36, 1]
+              ease: [0.23, 1, 0.32, 1]
             }}
           >
             <div className="hyperspace-tag">

@@ -12,10 +12,17 @@ import {
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 
 const GUIDE_CHAPTERS = [
-  { id: "love", label: "How Love Was Poured ♡", icon: Heart },
-  { id: "secrets", label: "Hidden Easter Eggs ✨", icon: Sparkles },
+  { id: "love", label: "How Love Was Poured", icon: Heart },
+  { id: "secrets", label: "Hidden Easter Eggs", icon: Sparkles },
   { id: "universes", label: "17 Universes Guide", icon: Compass },
   { id: "treasures", label: "Treasures & Puzzle", icon: BookOpen }
+];
+
+const LOCKED_TEASERS = [
+  "31 Poem Secrets",
+  "6 Typed Magic Words",
+  "Hidden Video Clue",
+  "How Love Was Poured"
 ];
 
 const CRAFT_STATS = [
@@ -110,20 +117,23 @@ const TREASURE_MAP = [
   { name: "Voice Notes", what: "4 personal voice notes from Arosha — Good Morning, Goodnight, Proud of You & When You Miss Me." }
 ];
 
+const SPRING_SNAPPY = { type: "spring", stiffness: 420, damping: 30 };
+
 const listContainer = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.055 }
+    transition: { staggerChildren: 0.045, delayChildren: 0.04 }
   }
 };
 
 const listItem = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 10, scale: 0.985 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+    scale: 1,
+    transition: { duration: 0.28, ease: [0.23, 1, 0.32, 1] }
   }
 };
 
@@ -133,61 +143,109 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
   if (!isUnlocked) {
     return (
       <div className="treasure-pane center-pane guide-locked-pane">
-        <motion.div
-          className="guide-lock-seal"
-          animate={{ scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Lock size={24} />
-        </motion.div>
+        <div className="guide-lock-orbit-wrap" aria-hidden="true">
+          <motion.div
+            className="guide-lock-ring"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+          >
+            <span className="orbit-heart h1"><HeartSvg size={10} /></span>
+            <span className="orbit-heart h2"><HeartSvg size={8} outline /></span>
+            <span className="orbit-heart h3"><HeartSvg size={10} /></span>
+          </motion.div>
+          <motion.div
+            className="guide-lock-seal"
+            animate={{ scale: [1, 1.055, 1] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Lock size={24} />
+          </motion.div>
+        </div>
+
         <div className="kicker">
           <Sparkles size={12} />
           <span>locked behind our best memory</span>
         </div>
         <h3 className="treasure-heading">Arosha&apos;s Complete Secret Guide</h3>
         <p className="treasure-sub guide-locked-copy">
-          “There is so much love hidden inside this site — secret words, 31 poem Easter eggs, a hidden video note, and every little detail I poured into your Sweet 17th. Piece together our <strong>Best Memory Puzzle</strong> to break the seal and unlock the full animated guide ♡”
+          “There is so much love hidden inside this site — every secret word, all 31 poem Easter eggs, a hidden video note, and how every detail was poured into your Sweet 17th. Piece together our <strong>Best Memory Puzzle</strong> to break the seal and unlock the full guide ♡”
         </p>
-        <button
+
+        <div className="guide-locked-chips" aria-label="Locked contents preview">
+          {LOCKED_TEASERS.map((label, i) => (
+            <motion.span
+              key={label}
+              className="guide-locked-chip"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 0.78, y: 0 }}
+              transition={{ delay: 0.08 * i, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <Lock size={10} />
+              <span>{label}</span>
+            </motion.span>
+          ))}
+        </div>
+
+        <motion.button
           type="button"
-          className="solid-cta is-clickable"
-          style={{ marginTop: 14 }}
+          className="solid-cta is-clickable pulse-cta"
+          style={{ marginTop: 18 }}
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          transition={SPRING_SNAPPY}
           onClick={onJumpToPuzzle}
         >
           <Puzzle size={15} />
           <span>solve best memory puzzle to unlock ♡</span>
-        </button>
+        </motion.button>
       </div>
     );
   }
 
   return (
     <div className="treasure-pane guide-unlocked-pane">
-      <div className="guide-banner">
+      <motion.div
+        className="guide-banner"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+      >
         <div className="guide-banner-badge">
-          <Unlock size={13} />
+          <Unlock size={12} />
           <span>seal broken · complete field guide unlocked</span>
         </div>
         <h3 className="treasure-heading-sm">
           Every Secret &amp; Every Bit of Love Poured Into MySashee7teen ♡
         </h3>
-      </div>
+      </motion.div>
 
       <div className="guide-chapter-tabs" role="tablist" aria-label="Secret guide chapters">
         {GUIDE_CHAPTERS.map((ch) => {
           const Icon = ch.icon;
+          const isActive = chapter === ch.id;
           return (
-            <button
+            <motion.button
               key={ch.id}
               type="button"
               role="tab"
-              aria-selected={chapter === ch.id}
-              className={`guide-ch-btn is-clickable ${chapter === ch.id ? "active" : ""}`}
+              aria-selected={isActive}
+              className={`guide-ch-btn is-clickable ${isActive ? "active" : ""}`}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               onClick={() => setChapter(ch.id)}
             >
-              <Icon size={13} />
-              <span>{ch.label}</span>
-            </button>
+              {isActive && (
+                <motion.span
+                  layoutId="guideActiveTabPill"
+                  className="guide-ch-pill-bg"
+                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                />
+              )}
+              <span className="guide-ch-btn-inner">
+                <Icon size={13} />
+                <span>{ch.label}</span>
+              </span>
+            </motion.button>
           );
         })}
       </div>
@@ -197,13 +255,13 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
           <motion.div
             key="love"
             className="guide-section"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
             <p className="guide-story-note">
-              <HeartSvg size={13} /> Every line, every animation, every song crossfade, and every quiet two-tone palette in this site was built from scratch by Arosha — not to look corporate or flashy, but to feel like a warm little universe made strictly for my babygirl&apos;s Sweet 17th on January 1st.
+              <HeartSvg size={13} /> Every line, every animation, every song crossfade, and every quiet two-tone palette in this site was crafted from scratch by Arosha — not to look corporate or flashy, but to feel like a warm little universe made strictly for my babygirl&apos;s Sweet 17th on January 1st.
             </p>
 
             <motion.div
@@ -213,7 +271,13 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               animate="show"
             >
               {CRAFT_STATS.map((st) => (
-                <motion.div key={st.label} className="guide-stat-card" variants={listItem}>
+                <motion.div
+                  key={st.label}
+                  className="guide-stat-card"
+                  variants={listItem}
+                  whileHover={{ y: -2, scale: 1.015 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <span className="guide-stat-num">{st.num}</span>
                   <strong className="guide-stat-label">{st.label}</strong>
                   <span className="guide-stat-note">{st.note}</span>
@@ -227,12 +291,14 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
           <motion.div
             key="secrets"
             className="guide-section"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
-            <div className="guide-subhead">1. Type these secret words anywhere on the page (not inside a text box):</div>
+            <div className="guide-subhead">
+              1. Type these secret words anywhere on the page (outside text inputs):
+            </div>
             <motion.div
               className="guide-words-grid"
               variants={listContainer}
@@ -240,14 +306,20 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               animate="show"
             >
               {SECRET_WORDS.map((item) => (
-                <motion.div key={item.word} className="guide-word-card" variants={listItem}>
+                <motion.div
+                  key={item.word}
+                  className="guide-word-card"
+                  variants={listItem}
+                  whileHover={{ y: -2 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <code className="guide-word-pill">{item.word}</code>
                   <span>{item.desc}</span>
                 </motion.div>
               ))}
             </motion.div>
 
-            <div className="guide-subhead" style={{ marginTop: 14 }}>
+            <div className="guide-subhead" style={{ marginTop: 12 }}>
               2. Hidden clickable treasures across the site:
             </div>
             <motion.div
@@ -257,7 +329,13 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               animate="show"
             >
               {CLICK_SECRETS.map((item) => (
-                <motion.div key={item.where} className="guide-list-row" variants={listItem}>
+                <motion.div
+                  key={item.where}
+                  className="guide-list-row"
+                  variants={listItem}
+                  whileHover={{ x: 3 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <span className="guide-row-tag">{item.where}</span>
                   <span className="guide-row-text">{item.hint}</span>
                 </motion.div>
@@ -270,10 +348,10 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
           <motion.div
             key="universes"
             className="guide-section"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
             <motion.div
               className="guide-list"
@@ -282,7 +360,13 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               animate="show"
             >
               {UNIVERSE_TIPS.map((tip) => (
-                <motion.div key={tip.title} className="guide-list-row" variants={listItem}>
+                <motion.div
+                  key={tip.title}
+                  className="guide-list-row"
+                  variants={listItem}
+                  whileHover={{ x: 3 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <span className="guide-row-tag">{tip.title}</span>
                   <span className="guide-row-text">{tip.detail}</span>
                 </motion.div>
@@ -295,10 +379,10 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
           <motion.div
             key="treasures"
             className="guide-section"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           >
             <p className="guide-story-note">
               <Puzzle size={13} /> You unlocked this guide by piecing together <strong>IMG_5779</strong> in the Best Memory Puzzle! Here&apos;s everything else waiting for you right here inside <strong>Treasures</strong>:
@@ -310,7 +394,13 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               animate="show"
             >
               {TREASURE_MAP.map((t) => (
-                <motion.div key={t.name} className="guide-list-row" variants={listItem}>
+                <motion.div
+                  key={t.name}
+                  className="guide-list-row"
+                  variants={listItem}
+                  whileHover={{ x: 3 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <span className="guide-row-tag">{t.name}</span>
                   <span className="guide-row-text">{t.what}</span>
                 </motion.div>

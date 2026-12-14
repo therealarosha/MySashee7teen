@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import confetti from "canvas-confetti";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -47,6 +47,7 @@ import { HeartLoader } from "./components/HeartLoader.jsx";
 import { BabyPrinceGuide, TourTeaserOverlay } from "./components/BabyPrinceGuide.jsx";
 import { isBeforeMidnightUnlock, MidnightGate } from "./components/MidnightGate.jsx";
 import { TreasuresModal } from "./components/TreasuresModal.jsx";
+import { RubberOverscroll } from "./components/RubberOverscroll.jsx";
 import {
   JUMP_SWITCH_MS,
   JUMP_TOTAL_MS,
@@ -331,12 +332,17 @@ export default function App() {
       jumpTimersRef.current = [];
 
       jumpCounterRef.current += 1;
+      const fromTheme = SLIDE_THEMES[currentIndex];
       const targetTheme = SLIDE_THEMES[clamped];
 
       setJumpState({
         key: jumpCounterRef.current,
         targetIndex: clamped,
-        targetName: targetTheme.name
+        targetName: targetTheme.name,
+        fromBg: fromTheme.bg,
+        fromInk: fromTheme.ink,
+        toBg: targetTheme.bg,
+        toInk: targetTheme.ink
       });
 
       const targetSong = UNIVERSE_SONG_MAP[clamped];
@@ -577,6 +583,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <PhotoModalContext.Provider value={{ openPhoto: (p) => setEnlargedPhoto(p) }}>
       <div
         className="canvas-root"
@@ -671,20 +678,20 @@ export default function App() {
               }}
             />
 
-            <main className="main-stage" aria-live="polite">
+            <RubberOverscroll as="main" className="main-stage" aria-live="polite">
               <AnimatePresence mode="wait">
                 <motion.section
                   key={currentIndex}
                   className="slide-container"
-                  initial={{ opacity: 0, scale: 0.93, filter: "blur(6px)" }}
+                  initial={{ opacity: 0, scale: 0.94, filter: "blur(5px)" }}
                   animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, scale: 1.06, filter: "blur(6px)" }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ opacity: 0, scale: 1.04, filter: "blur(5px)" }}
+                  transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
                 >
                   {renderSlide()}
                 </motion.section>
               </AnimatePresence>
-            </main>
+            </RubberOverscroll>
 
             <footer className="bottom-bar">
               <button
@@ -810,5 +817,6 @@ export default function App() {
         />
       </div>
     </PhotoModalContext.Provider>
+    </MotionConfig>
   );
 }

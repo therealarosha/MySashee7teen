@@ -4720,3 +4720,171 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+
+/* -----------------------------------------------------------
+   Polished Spring Micro-Interactions, Button Pulses & Guide Orbit
+----------------------------------------------------------- */
+@keyframes softTwoTonePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(128, 128, 128, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 11px rgba(128, 128, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(128, 128, 128, 0);
+  }
+}
+
+.canvas-root {
+  transition:
+    background-color 0.85s cubic-bezier(0.23, 1, 0.32, 1),
+    color 0.85s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.main-stage,
+.treasures-body {
+  overscroll-behavior-y: contain;
+}
+
+.solid-cta,
+.pulse-cta {
+  animation: softTwoTonePulse 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  transition:
+    transform 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.solid-cta:hover,
+.outline-cta:hover,
+.nav-arrow-btn:not(:disabled):hover,
+.candle-mini-btn:hover,
+.top-pill-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.solid-cta:active,
+.outline-cta:active,
+.nav-arrow-btn:not(:disabled):active,
+.candle-mini-btn:active,
+.top-pill-btn:active,
+.treasure-tab-btn:active {
+  transform: scale(0.96);
+}
+
+.outline-cta,
+.nav-arrow-btn,
+.candle-mini-btn,
+.top-pill-btn,
+.treasure-tab-btn {
+  transition:
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 0.24s ease,
+    color 0.24s ease,
+    border-color 0.24s ease,
+    opacity 0.22s ease;
+}
+
+.nav-arrow-btn:not(:disabled) {
+  animation: softTwoTonePulse 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+/* Orbiting Hearts Lock Seal in Secret Guide */
+.guide-lock-orbit-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.guide-lock-orbit-wrap .guide-lock-seal {
+  margin-bottom: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.guide-lock-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed var(--border);
+  pointer-events: none;
+}
+
+.orbit-heart {
+  position: absolute;
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.orbit-heart.h1 {
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.orbit-heart.h2 {
+  bottom: 10px;
+  left: 3px;
+}
+
+.orbit-heart.h3 {
+  bottom: 10px;
+  right: 3px;
+}
+
+.guide-locked-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 520px;
+}
+
+.guide-locked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+/* Spring Sliding Active Pill for Guide Chapters */
+.guide-ch-btn {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.guide-ch-btn.active {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.guide-ch-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  z-index: 0;
+}
+
+.guide-ch-btn-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

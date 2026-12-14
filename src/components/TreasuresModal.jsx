@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { SecretGuideTab } from "./SecretGuideTab.jsx";
+import { RubberOverscroll } from "./RubberOverscroll.jsx";
 
 export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v1";
 const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v1";
@@ -823,7 +824,8 @@ export function TreasuresModal({
   const [activeTab, setActiveTab] = useState("time");
   const [guideUnlocked, setGuideUnlocked] = useState(() => loadGuideUnlocked());
 
-  const isGuideUnlocked = Boolean(adminUnlocked || guideUnlocked);
+  // Strictly locked behind solving the Best Memory Puzzle (IMG_5779)!
+  const isGuideUnlocked = Boolean(guideUnlocked);
 
   const handlePuzzleSolved = () => {
     setGuideUnlocked(true);
@@ -884,7 +886,7 @@ export function TreasuresModal({
               ))}
             </nav>
 
-            <div className="treasures-body">
+            <RubberOverscroll className="treasures-body">
               {activeTab === "time" && <TimeTogetherTab />}
               {activeTab === "sky" && <BirthdaySkyTab />}
               {activeTab === "constellation" && <ConstellationTab />}
@@ -906,7 +908,7 @@ export function TreasuresModal({
               {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
               {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
               {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
-            </div>
+            </RubberOverscroll>
           </motion.div>
         </motion.div>
       )}
