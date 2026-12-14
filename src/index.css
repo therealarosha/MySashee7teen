@@ -5062,3 +5062,423 @@ body,
     gap: 6px;
   }
 }
+
+
+/* -----------------------------------------------------------
+   Vintage Vinyl Record Player & 3-Zone Bottom Dock
+----------------------------------------------------------- */
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.bottom-bar {
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 36px 18px;
+  gap: 16px;
+}
+
+.dock-music-capsule {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  max-width: 100%;
+}
+
+.mini-vinyl-trigger {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mini-vinyl-trigger:hover {
+  transform: scale(1.08);
+}
+
+.vinyl-disc-rotor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: vinylSpin 5.5s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.vinyl-disc-rotor.is-spinning {
+  animation-play-state: running;
+}
+
+.mini-tonearm {
+  position: absolute;
+  top: 2px;
+  right: -1px;
+  width: 2.5px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: top center;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.dock-track-info {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 2px;
+  min-width: 0;
+}
+
+.dock-track-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 132px;
+}
+
+.dock-track-sub {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dock-music-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.vinyl-ctrl-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vinyl-ctrl-btn:hover {
+  border-color: var(--border);
+  transform: scale(1.08);
+}
+
+.vinyl-ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+.vinyl-ctrl-btn.is-play-btn {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.dock-nav-group {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Floating Vintage Vinyl Turntable Deck Popover */
+.turntable-popover {
+  position: absolute;
+  left: 36px;
+  bottom: calc(100% + 10px);
+  width: min(500px, calc(100vw - 32px));
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+  z-index: 60;
+}
+
+.turntable-head {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.turntable-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.turntable-body {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.turntable-platter-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.turntable-platter {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+
+.turntable-tonearm {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 16px;
+  height: 82px;
+  transform-origin: 8px 8px;
+  pointer-events: none;
+}
+
+.tonearm-pivot {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+}
+
+.tonearm-rod {
+  position: absolute;
+  top: 10px;
+  left: 7px;
+  width: 2.5px;
+  height: 58px;
+  background: var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.tonearm-head {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: rotate(14deg);
+}
+
+.turntable-now-label {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.turntable-now-label strong {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.turntable-now-label span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.turntable-volume-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.turntable-slider {
+  flex: 1;
+  accent-color: var(--ink);
+  height: 4px;
+}
+
+.turntable-vol-pct {
+  font-size: 10px;
+  color: var(--muted);
+  min-width: 28px;
+  text-align: right;
+}
+
+.turntable-tracklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.turntable-track-btn {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.turntable-track-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.turntable-track-btn.is-active .track-artist,
+.turntable-track-btn.is-active .track-num {
+  color: var(--bg);
+  opacity: 0.78;
+}
+
+.track-num {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.track-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.track-name {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.mini-eq i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  border-radius: 2px;
+  transform-origin: bottom;
+  animation: eqBounce 0.75s ease-in-out infinite;
+}
+
+.mini-eq i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.mini-eq i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@media (max-width: 980px) {
+  .bottom-bar {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    padding: 8px 16px 14px;
+  }
+  .bottom-center-group {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+  .dock-music-capsule {
+    order: 1;
+  }
+  .dock-nav-group {
+    order: 1;
+  }
+  .turntable-popover {
+    left: 16px;
+  }
+  .turntable-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .dock-track-info {
+    display: none;
+  }
+}

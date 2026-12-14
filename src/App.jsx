@@ -48,6 +48,7 @@ import { BabyPrinceGuide, TourTeaserOverlay } from "./components/BabyPrinceGuide
 import { isBeforeMidnightUnlock, MidnightGate } from "./components/MidnightGate.jsx";
 import { TreasuresModal } from "./components/TreasuresModal.jsx";
 import { RubberOverscroll } from "./components/RubberOverscroll.jsx";
+import { BottomDock } from "./components/BottomDock.jsx";
 import {
   JUMP_SWITCH_MS,
   JUMP_TOTAL_MS,
@@ -60,7 +61,8 @@ const TOTAL_SLIDES = SLIDE_THEMES.length;
 export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(true); // Unhurried by default so she can read at her own pace
-  const [isSoundOn, setIsSoundOn] = useState(true); // Starts right from the 15-question lock screen!
+  const [isSoundOn, setIsSoundOn] = useState(true); // Starts right from the 17-question lock screen!
+  const [volume, setVolume] = useState(0.55);
   const [currentSongId, setCurrentSongId] = useState(UNIVERSE_SONG_MAP[0]);
   const [progressPct, setProgressPct] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -104,10 +106,10 @@ export default function App() {
   const activeSongIdRef = useRef(null);
   const crossfadeRafRef = useRef(null);
   const isSoundOnRef = useRef(true);
+  const volumeRef = useRef(0.55);
   const heartIdRef = useRef(0);
   const touchStartXRef = useRef(0);
 
-  const TARGET_VOLUME = 0.55;
   const CROSSFADE_MS = 2200;
 
   const theme = SLIDE_THEMES[currentIndex];
@@ -116,6 +118,15 @@ export default function App() {
   useEffect(() => {
     isSoundOnRef.current = isSoundOn;
   }, [isSoundOn]);
+
+  useEffect(() => {
+    volumeRef.current = volume;
+    const [deckA, deckB] = decksRef.current;
+    const active = activeDeckIdxRef.current === 0 ? deckA : deckB;
+    if (active && !active.paused && isSoundOnRef.current) {
+      active.volume = volume;
+    }
+  }, [volume]);
 
   // Dual-deck equal-power crossfader (zero silence gap, cinema-smooth transitions)
   const ensureDecks = useCallback(() => {
@@ -150,7 +161,8 @@ export default function App() {
         const startTime = performance.now();
         const rampUp = (now) => {
           const p = Math.min((now - startTime) / 900, 1);
-          outDeck.volume = startVol + (TARGET_VOLUME - startVol) * p;
+          const target = volumeRef.current;
+          outDeck.volume = startVol + (target - startVol) * p;
           if (p < 1 && isSoundOnRef.current) {
             crossfadeRafRef.current = requestAnimationFrame(rampUp);
           }
@@ -190,7 +202,8 @@ export default function App() {
               const inGain = Math.sin(p * Math.PI * 0.5);
               const outGain = Math.cos(p * Math.PI * 0.5);
 
-              inDeck.volume = Math.min(TARGET_VOLUME, inGain * TARGET_VOLUME);
+              const target = volumeRef.current;
+              inDeck.volume = Math.min(target, inGain * target);
               if (outStartVol > 0) {
                 outDeck.volume = Math.max(0, outGain * outStartVol);
               }
@@ -300,6 +313,13 @@ export default function App() {
     const idx = SONGS.findIndex((s) => s.id === currentSongId);
     const next = SONGS[(idx + 1) % SONGS.length];
     setCurrentSongId(next.id);
+    setIsSoundOn(true);
+  }, [currentSongId]);
+
+  const handlePrevSong = useCallback(() => {
+    const idx = SONGS.findIndex((s) => s.id === currentSongId);
+    const prev = SONGS[(idx - 1 + SONGS.length) % SONGS.length];
+    setCurrentSongId(prev.id);
     setIsSoundOn(true);
   }, [currentSongId]);
 
@@ -513,7 +533,7 @@ export default function App() {
     const [deckA, deckB] = decksRef.current;
     const active = activeDeckIdxRef.current === 0 ? deckA : deckB;
     if (active && !active.paused) {
-      active.volume = duck ? 0.1 : TARGET_VOLUME;
+      active.volume = duck ? Math.min(0.1, volumeRef.current * 0.22) : volumeRef.current;
     }
   }, []);
 
@@ -693,71 +713,37 @@ export default function App() {
               </AnimatePresence>
             </RubberOverscroll>
 
-            <footer className="bottom-bar">
-              <button
-                type="button"
-                className="nav-arrow-btn"
-                disabled={currentIndex === 0}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  prevSlide();
-                }}
-                aria-label="Previous page"
-              >
-                <ChevronLeft size={18} />
-                <span>previous</span>
-              </button>
-
-              <div className="bottom-center-group">
-                <div className="bottom-hearts-nav" aria-label="Universe navigation">
-                  {SLIDE_THEMES.map((t, i) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className={`heart-dot-btn ${i === currentIndex ? "active" : ""}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        goToSlide(i);
-                      }}
-                      aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
-                      title={`Universe ${i + 1}: ${t.name}`}
-                    >
-                      <HeartSvg size={i === currentIndex ? 14 : 9} outline={i !== currentIndex} />
-                    </button>
-                  ))}
-                </div>
-                <div
-                  className="universe-motto"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMottoTaps((n) => {
-                      const next = n + 1;
-                      if (next === 3) {
-                        triggerSiteEasterEgg("motto-secret", "17 universes, 31 poems, 86 photos — all for one girl: my Sashee ♡", true);
-                        return 0;
-                      }
-                      return next;
-                    });
-                  }}
-                >
-                  from universe to universe, my universe is always my Sashee ♡
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="nav-arrow-btn is-next"
-                disabled={currentIndex === TOTAL_SLIDES - 1}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  nextSlide();
-                }}
-                aria-label="Next page"
-              >
-                <span>next</span>
-                <ChevronRight size={18} />
-              </button>
-            </footer>
+            <BottomDock
+              slides={SLIDE_THEMES}
+              currentIndex={currentIndex}
+              totalSlides={TOTAL_SLIDES}
+              songs={SONGS}
+              currentSong={currentSong}
+              isSoundOn={isSoundOn}
+              volume={volume}
+              onVolumeChange={setVolume}
+              onToggleSound={() => setIsSoundOn((s) => !s)}
+              onPrevSong={handlePrevSong}
+              onNextSong={handleNextSong}
+              onSelectSong={handleSelectSong}
+              onPrevSlide={prevSlide}
+              onNextSlide={nextSlide}
+              onSelectSlide={goToSlide}
+              onMottoTap={() => {
+                setMottoTaps((n) => {
+                  const next = n + 1;
+                  if (next === 3) {
+                    triggerSiteEasterEgg(
+                      "motto-secret",
+                      "17 universes, 31 poems, 86 photos — all for one girl: my Sashee ♡",
+                      true
+                    );
+                    return 0;
+                  }
+                  return next;
+                });
+              }}
+            />
           </>
         )}
 
