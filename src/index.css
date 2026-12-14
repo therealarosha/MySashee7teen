@@ -5482,3 +5482,96 @@ body,
     display: none;
   }
 }
+
+
+/* -----------------------------------------------------------
+   Bulletproof CSS Grid Pinning for Treasures & Secret Guide Bars
+----------------------------------------------------------- */
+.treasures-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.treasures-body {
+  display: block;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 32px 28px;
+}
+
+.treasures-body.is-guide-fixed {
+  overflow: hidden;
+  padding: 20px 32px 0;
+}
+
+.treasures-body-inner {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.treasures-body.is-guide-fixed .treasures-body-inner {
+  height: 100%;
+}
+
+.treasure-tab-stage {
+  width: 100%;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.treasure-tab-stage.is-guide-stage {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.treasure-tab-stage:not(.is-guide-stage) > .treasure-pane {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.guide-unlocked-pane {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+
+.guide-chapter-tabs {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.guide-scroll-viewport {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 4px 26px 0;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.guide-scroll-inner {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .treasures-body {
+    padding: 16px 14px 20px;
+  }
+  .treasures-body.is-guide-fixed {
+    padding: 14px 14px 0;
+  }
+}

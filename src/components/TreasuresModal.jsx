@@ -913,40 +913,42 @@ export function TreasuresModal({
               })}
             </nav>
 
-            <RubberOverscroll className="treasures-body">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  className="treasure-tab-stage"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                >
-                  {activeTab === "time" && <TimeTogetherTab />}
-                  {activeTab === "sky" && <BirthdaySkyTab />}
-                  {activeTab === "constellation" && <ConstellationTab />}
-                  {activeTab === "quiz" && <UsQuizTab />}
-                  {activeTab === "scratch" && <ScratchCardsTab />}
-                  {activeTab === "jigsaw" && (
-                    <JigsawTab
-                      guideUnlocked={isGuideUnlocked}
-                      onSolved={handlePuzzleSolved}
-                      onOpenGuide={() => setActiveTab("guide")}
-                    />
-                  )}
-                  {activeTab === "guide" && (
-                    <SecretGuideTab
-                      isUnlocked={isGuideUnlocked}
-                      onJumpToPuzzle={() => setActiveTab("jigsaw")}
-                    />
-                  )}
-                  {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
-                  {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
-                  {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
-                </motion.div>
-              </AnimatePresence>
-            </RubberOverscroll>
+            <div className={`treasures-body ${activeTab === "guide" && isGuideUnlocked ? "is-guide-fixed" : ""}`}>
+              <RubberOverscroll className="treasures-body-inner" maxPull={26}>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeTab}
+                    className={`treasure-tab-stage ${activeTab === "guide" && isGuideUnlocked ? "is-guide-stage" : ""}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    {activeTab === "time" && <TimeTogetherTab />}
+                    {activeTab === "sky" && <BirthdaySkyTab />}
+                    {activeTab === "constellation" && <ConstellationTab />}
+                    {activeTab === "quiz" && <UsQuizTab />}
+                    {activeTab === "scratch" && <ScratchCardsTab />}
+                    {activeTab === "jigsaw" && (
+                      <JigsawTab
+                        guideUnlocked={isGuideUnlocked}
+                        onSolved={handlePuzzleSolved}
+                        onOpenGuide={() => setActiveTab("guide")}
+                      />
+                    )}
+                    {activeTab === "guide" && (
+                      <SecretGuideTab
+                        isUnlocked={isGuideUnlocked}
+                        onJumpToPuzzle={() => setActiveTab("jigsaw")}
+                      />
+                    )}
+                    {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
+                    {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
+                    {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
+                  </motion.div>
+                </AnimatePresence>
+              </RubberOverscroll>
+            </div>
           </motion.div>
         </motion.div>
       )}

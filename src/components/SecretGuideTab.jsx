@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
@@ -10,6 +10,7 @@ import {
   Unlock
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { RubberOverscroll } from "./RubberOverscroll.jsx";
 
 const GUIDE_CHAPTERS = [
   { id: "love", label: "How Love Was Poured", icon: Heart },
@@ -139,6 +140,13 @@ const listItem = {
 
 export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
   const [chapter, setChapter] = useState("love");
+  const scrollWrapRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollWrapRef.current) {
+      scrollWrapRef.current.scrollTop = 0;
+    }
+  }, [chapter]);
 
   if (!isUnlocked) {
     return (
@@ -250,8 +258,10 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
         })}
       </div>
 
-      <AnimatePresence mode="wait">
-        {chapter === "love" && (
+      <div ref={scrollWrapRef} className="guide-scroll-viewport">
+        <RubberOverscroll className="guide-scroll-inner" maxPull={26}>
+          <AnimatePresence mode="wait">
+            {chapter === "love" && (
           <motion.div
             key="love"
             className="guide-section"
@@ -408,7 +418,9 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+          </AnimatePresence>
+        </RubberOverscroll>
+      </div>
     </div>
   );
 }
