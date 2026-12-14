@@ -13,8 +13,18 @@ import {
   X
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { SecretGuideTab } from "./SecretGuideTab.jsx";
 
 export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v1";
+const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v1";
+
+function loadGuideUnlocked() {
+  try {
+    return localStorage.getItem(GUIDE_UNLOCK_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function loadSavedWishes() {
   try {
@@ -471,9 +481,9 @@ function ScratchCardsTab() {
 }
 
 /* -----------------------------------------------------------
-   6. 9-Piece Best Memory Jigsaw Puzzle (IMG_5779)
+   6. 9-Piece Best Memory Jigsaw Puzzle (IMG_5779) -> Unlocks Secret Guide!
 ----------------------------------------------------------- */
-function JigsawTab() {
+function JigsawTab({ guideUnlocked, onSolved, onOpenGuide }) {
   const [tiles, setTiles] = useState(() => {
     // Guaranteed solvable shuffled order of 0..8
     const arr = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -487,12 +497,17 @@ function JigsawTab() {
   const [selected, setSelected] = useState(null);
 
   const solved = useMemo(() => tiles.every((v, i) => v === i), [tiles]);
+  const correctCount = useMemo(
+    () => tiles.reduce((acc, v, i) => acc + (v === i ? 1 : 0), 0),
+    [tiles]
+  );
 
   useEffect(() => {
     if (solved) {
-      confetti({ particleCount: 90, spread: 85, origin: { y: 0.55 } });
+      confetti({ particleCount: 95, spread: 90, origin: { y: 0.55 } });
+      onSolved?.();
     }
-  }, [solved]);
+  }, [solved, onSolved]);
 
   const handleClick = (pos) => {
     if (solved) return;
@@ -534,16 +549,34 @@ function JigsawTab() {
       <div className="sky-info">
         <div className="kicker">
           <Puzzle size={12} />
-          <span>9-piece keepsake puzzle</span>
+          <span>
+            {solved
+              ? "puzzle complete · secret guide unlocked ♡"
+              : `9-piece keepsake puzzle · ${correctCount}/9 in place`}
+          </span>
         </div>
         <h3 className="treasure-heading">
           {solved ? "THE BEST MEMORY SO FAR ♡" : "Piece Together Our Best Memory"}
         </h3>
         <p className="treasure-sub">
           {solved
-            ? "“you put it back together — just like you always make my whole world complete ♡”"
-            : "Click any two tiles to swap them until IMG_5779 snaps into place ♡"}
+            ? "“You put it back together — and broke the seal on Arosha's Complete Secret Guide! Every hidden Easter egg & how love was poured into this site is now unlocked for you ♡”"
+            : "Click any two tiles to swap them until IMG_5779 snaps into place — solving this puzzle unlocks Arosha's Complete Secret Guide to every hidden Easter egg ♡"}
         </p>
+        {(solved || guideUnlocked) && (
+          <motion.button
+            type="button"
+            className="solid-cta is-clickable"
+            style={{ marginTop: 12 }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.35 }}
+            onClick={onOpenGuide}
+          >
+            <Sparkles size={14} />
+            <span>open arosha&apos;s secret guide ♡</span>
+          </motion.button>
+        )}
       </div>
     </div>
   );
@@ -774,6 +807,7 @@ const TABS = [
   { id: "quiz", label: "Us Quiz" },
   { id: "scratch", label: "Scratch Cards" },
   { id: "jigsaw", label: "Best Memory Puzzle" },
+  { id: "guide", label: "Secret Guide" },
   { id: "capsule", label: "18th Capsule" },
   { id: "wishjar", label: "Wish Jar" },
   { id: "voicenotes", label: "Voice Notes" }
@@ -787,6 +821,18 @@ export function TreasuresModal({
   onDuckMusic
 }) {
   const [activeTab, setActiveTab] = useState("time");
+  const [guideUnlocked, setGuideUnlocked] = useState(() => loadGuideUnlocked());
+
+  const isGuideUnlocked = Boolean(adminUnlocked || guideUnlocked);
+
+  const handlePuzzleSolved = () => {
+    setGuideUnlocked(true);
+    try {
+      localStorage.setItem(GUIDE_UNLOCK_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage error
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -829,7 +875,11 @@ export function TreasuresModal({
                   className={`treasure-tab-btn is-clickable ${activeTab === t.id ? "active" : ""}`}
                   onClick={() => setActiveTab(t.id)}
                 >
+                  {t.id === "guide" && !isGuideUnlocked && (
+                    <Lock size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                  )}
                   {t.label}
+                  {t.id === "guide" && isGuideUnlocked ? " ♡" : ""}
                 </button>
               ))}
             </nav>
@@ -840,7 +890,19 @@ export function TreasuresModal({
               {activeTab === "constellation" && <ConstellationTab />}
               {activeTab === "quiz" && <UsQuizTab />}
               {activeTab === "scratch" && <ScratchCardsTab />}
-              {activeTab === "jigsaw" && <JigsawTab />}
+              {activeTab === "jigsaw" && (
+                <JigsawTab
+                  guideUnlocked={isGuideUnlocked}
+                  onSolved={handlePuzzleSolved}
+                  onOpenGuide={() => setActiveTab("guide")}
+                />
+              )}
+              {activeTab === "guide" && (
+                <SecretGuideTab
+                  isUnlocked={isGuideUnlocked}
+                  onJumpToPuzzle={() => setActiveTab("jigsaw")}
+                />
+              )}
               {activeTab === "capsule" && <TimeCapsuleTab adminUnlocked={adminUnlocked} />}
               {activeTab === "wishjar" && <WishJarTab webhookUrl={webhookUrl} />}
               {activeTab === "voicenotes" && <VoiceNotesTab onDuckMusic={onDuckMusic} />}
