@@ -5884,3 +5884,62 @@ body,
     align-items: stretch;
   }
 }
+
+
+/* -----------------------------------------------------------
+   Home Page & Bottom Clearance Polish (Zero Overlap)
+----------------------------------------------------------- */
+.strip-top {
+  top: 56px;
+}
+
+.strip-bottom {
+  bottom: 84px;
+}
+
+.flow-tile {
+  width: 126px;
+  height: 82px;
+}
+
+.prince-guide-dock {
+  left: 20px;
+  bottom: 178px;
+}
+
+@media (max-height: 820px) and (min-width: 821px) {
+  .prince-guide-dock {
+    left: 16px;
+    bottom: 174px;
+  }
+}
+
+.bottom-bar {
+  padding: 10px 36px 14px;
+  background: linear-gradient(to top, var(--bg) 76%, transparent);
+}
+
+.bottom-hearts-nav {
+  background: var(--bg);
+  padding: 5px 12px;
+  gap: 6px;
+}
+
+.heart-dot-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  opacity: 0.62;
+}
+
+.heart-dot-btn:hover,
+.heart-dot-btn.active {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.heart-dot-glide-ring {
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0.55;
+}
