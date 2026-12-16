@@ -5575,3 +5575,312 @@ body,
     padding: 14px 14px 0;
   }
 }
+
+
+/* -----------------------------------------------------------
+   Magnetic Repulsive Background, Skeleton Handoff, Morph Progress & 3D Globe
+----------------------------------------------------------- */
+.magnetic-dot-field {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+/* PhotoFrame Skeleton Handoff + Velocity Tilt wrapper */
+.photo-tilt-shell {
+  display: inline-block;
+  width: 100%;
+}
+
+.photo-window {
+  position: relative;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
+}
+
+.photo-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    var(--surface) 25%,
+    var(--border) 50%,
+    var(--surface) 75%
+  );
+  background-size: 220% 100%;
+  animation: skeletonShimmer 1.45s ease-in-out infinite;
+}
+
+.photo-img-handoff {
+  opacity: 0;
+  transform: scale(1.03);
+  filter: blur(4px);
+  transition:
+    opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.6s cubic-bezier(0.23, 1, 0.32, 1),
+    filter 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.photo-img-handoff.is-loaded {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+/* Button-to-Progress Loading Morph */
+.morph-action-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: 126px;
+}
+
+.morph-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.18;
+  transform-origin: left center;
+  z-index: 0;
+}
+
+.morph-btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-btn-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes morphSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.morph-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.8px solid currentColor;
+  border-top-color: transparent;
+  display: inline-block;
+  animation: morphSpin 0.65s linear infinite;
+}
+
+/* BottomDock 17-Heart Active Pill Glide */
+.heart-dot-btn {
+  position: relative;
+}
+
+.heart-dot-glide-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Our World 3D Two-Tone Globe + Bucket-List Passport Tab */
+.globe-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+}
+
+.globe-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.globe-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.globe-canvas {
+  width: min(310px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  touch-action: none;
+  user-select: none;
+}
+
+.globe-pins-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 390px;
+}
+
+.globe-pin-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.globe-pin-btn.active {
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.globe-pin-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  z-index: 0;
+}
+
+.globe-pin-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.globe-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.globe-detail-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.globe-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.globe-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.globe-card-photo {
+  width: 100%;
+  height: 122px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.globe-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  display: block;
+}
+
+.globe-card-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.globe-card-note {
+  font-family: var(--font-hand);
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.passport-form {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.passport-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.passport-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.passport-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.passport-btn {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  min-width: 108px;
+}
+
+@media (max-width: 820px) {
+  .globe-pane {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .passport-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,6 +1,7 @@
 import { BookOpen, Music, Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { POEM_STATS } from "../data/poems.js";
+import { MagneticButton } from "./MotionPrimitives.jsx";
 
 export function TopBar({
   total,
@@ -80,21 +81,21 @@ export function TopBar({
               <span>{currentSong.shortTitle}</span>
             </button>
           )}
-          <button
+          <MagneticButton
             type="button"
-            className="poems-pill-btn"
+            className="poems-pill-btn is-clickable"
             onClick={(e) => {
               e.stopPropagation();
               onOpenTreasures?.();
             }}
-            title="Open Sashee's Secret Treasures (Quiz, Sky Map, Scratch Cards, Wish Jar & more!)"
+            title="Open Sashee's Secret Treasures (3D World Globe, Quiz, Sky Map, Scratch Cards, Wish Jar & more!)"
           >
             <Sparkles size={13} />
             <span>treasures</span>
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
-            className="poems-pill-btn"
+            className="poems-pill-btn is-clickable"
             onClick={(e) => {
               e.stopPropagation();
               onOpenPoems(0);
@@ -103,7 +104,7 @@ export function TopBar({
           >
             <BookOpen size={13} />
             <span>{POEM_STATS.totalPoems} poems</span>
-          </button>
+          </MagneticButton>
           <button
             type="button"
             className="quiet-btn"

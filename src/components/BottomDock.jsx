@@ -14,6 +14,7 @@ import {
   X
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { MagneticButton } from "./MotionPrimitives.jsx";
 
 const SPRING_SNAPPY = { type: "spring", stiffness: 420, damping: 30 };
 
@@ -91,15 +92,16 @@ export function BottomDock({
 
   return (
     <footer className="bottom-bar" onClick={(e) => e.stopPropagation()}>
-      {/* Expandable Vintage Vinyl Turntable Deck Popover */}
+      {/* Expandable Origin-Aware Vintage Vinyl Turntable Deck Popover */}
       <AnimatePresence>
         {turntableOpen && (
           <motion.div
             className="turntable-popover"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            style={{ transformOrigin: "bottom left" }}
+            initial={{ opacity: 0, y: 14, scale: 0.86 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            exit={{ opacity: 0, y: 10, scale: 0.88 }}
+            transition={{ type: "spring", stiffness: 380, damping: 28 }}
           >
             <div className="turntable-head">
               <div className="turntable-title">
@@ -270,30 +272,40 @@ export function BottomDock({
         </div>
       </div>
 
-      {/* CENTER: 17-Universe Heart Timeline + Motto */}
+      {/* CENTER: 17-Universe Heart Timeline (with Pill Glide) + Motto */}
       <div className="bottom-center-group">
         <div className="bottom-hearts-nav" aria-label="Universe navigation">
-          {slides.map((t, i) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`heart-dot-btn is-clickable ${i === currentIndex ? "active" : ""}`}
-              onClick={() => onSelectSlide(i)}
-              aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
-              title={`Universe ${i + 1}: ${t.name}`}
-            >
-              <HeartSvg size={i === currentIndex ? 13 : 8.5} outline={i !== currentIndex} />
-            </button>
-          ))}
+          {slides.map((t, i) => {
+            const isActive = i === currentIndex;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                className={`heart-dot-btn is-clickable ${isActive ? "active" : ""}`}
+                onClick={() => onSelectSlide(i)}
+                aria-label={`Jump to Universe ${i + 1}: ${t.name}`}
+                title={`Universe ${i + 1}: ${t.name}`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="bottomHeartGlide"
+                    className="heart-dot-glide-ring"
+                    transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                  />
+                )}
+                <HeartSvg size={isActive ? 13 : 8.5} outline={!isActive} />
+              </button>
+            );
+          })}
         </div>
         <div className="universe-motto is-clickable" onClick={onMottoTap}>
           from universe to universe, my universe is always my Sashee ♡
         </div>
       </div>
 
-      {/* RIGHT: Previous / Next Universe Controls */}
+      {/* RIGHT: Magnetic Previous / Next Universe Controls */}
       <div className="dock-nav-group">
-        <button
+        <MagneticButton
           type="button"
           className="nav-arrow-btn is-clickable"
           disabled={currentIndex === 0}
@@ -302,9 +314,9 @@ export function BottomDock({
         >
           <ChevronLeft size={16} />
           <span>prev</span>
-        </button>
+        </MagneticButton>
 
-        <button
+        <MagneticButton
           type="button"
           className="nav-arrow-btn is-next is-clickable"
           disabled={currentIndex === totalSlides - 1}
@@ -313,7 +325,7 @@ export function BottomDock({
         >
           <span>next</span>
           <ChevronRight size={16} />
-        </button>
+        </MagneticButton>
       </div>
     </footer>
   );

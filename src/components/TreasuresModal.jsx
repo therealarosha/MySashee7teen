@@ -15,6 +15,8 @@ import {
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { SecretGuideTab } from "./SecretGuideTab.jsx";
 import { RubberOverscroll } from "./RubberOverscroll.jsx";
+import { OurWorldGlobeTab } from "./OurWorldGlobeTab.jsx";
+import { MorphActionButton } from "./MotionPrimitives.jsx";
 
 export const WISH_JAR_STORAGE_KEY = "sashee_17_wish_jar_v2";
 const GUIDE_UNLOCK_STORAGE_KEY = "sashee_17_guide_unlocked_v2";
@@ -650,11 +652,13 @@ function WishJarTab({ webhookUrl }) {
   const [wishInput, setWishInput] = useState("");
   const [wishes, setWishes] = useState(() => loadSavedWishes());
   const [dropping, setDropping] = useState(false);
+  const [wishStatus, setWishStatus] = useState("idle");
 
   const handleDropWish = async (e) => {
     e.preventDefault();
     const text = wishInput.trim();
-    if (!text) return;
+    if (!text || wishStatus === "loading") return;
+    setWishStatus("loading");
     const entry = { id: Date.now(), text, at: new Date().toLocaleString() };
     const next = [entry, ...wishes];
     setWishes(next);
@@ -683,6 +687,11 @@ function WishJarTab({ webhookUrl }) {
         // Silently continue
       }
     }
+
+    setTimeout(() => {
+      setWishStatus("done");
+      setTimeout(() => setWishStatus("idle"), 1400);
+    }, 650);
   };
 
   return (
@@ -727,9 +736,17 @@ function WishJarTab({ webhookUrl }) {
             value={wishInput}
             onChange={(e) => setWishInput(e.target.value)}
           />
-          <button type="submit" className="solid-cta" style={{ marginTop: 10 }}>
-            fold into a star ★
-          </button>
+          <div style={{ marginTop: 10 }}>
+            <MorphActionButton
+              type="submit"
+              status={wishStatus}
+              disabled={!wishInput.trim()}
+              idleLabel="fold into a star ★"
+              loadingLabel="folding star…"
+              doneLabel="wish saved ★"
+              className="solid-cta"
+            />
+          </div>
         </form>
       </div>
     </div>
@@ -820,6 +837,7 @@ function VoiceNotesTab({ onDuckMusic }) {
 ----------------------------------------------------------- */
 const TABS = [
   { id: "time", label: "Time Together" },
+  { id: "world", label: "Our World" },
   { id: "sky", label: "Jan 1, 2010 Sky" },
   { id: "constellation", label: "Constellation" },
   { id: "quiz", label: "Us Quiz" },
@@ -865,10 +883,11 @@ export function TreasuresModal({
         >
           <motion.div
             className="treasures-shell"
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            style={{ transformOrigin: "top center" }}
+            initial={{ opacity: 0, y: -14, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: -10, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="treasures-header">
@@ -925,6 +944,7 @@ export function TreasuresModal({
                     transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                   >
                     {activeTab === "time" && <TimeTogetherTab />}
+                    {activeTab === "world" && <OurWorldGlobeTab webhookUrl={webhookUrl} />}
                     {activeTab === "sky" && <BirthdaySkyTab />}
                     {activeTab === "constellation" && <ConstellationTab />}
                     {activeTab === "quiz" && <UsQuizTab />}

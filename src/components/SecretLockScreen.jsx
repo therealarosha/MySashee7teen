@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Copy, Download, Lock, Music, Trash2, Unlock, Volume2, VolumeX, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { loadSavedWishes, WISH_JAR_STORAGE_KEY } from "./TreasuresModal.jsx";
+import { loadSavedPassportStamps, PASSPORT_STORAGE_KEY } from "./OurWorldGlobeTab.jsx";
 
 const REACTIONS = [
   "only my Sashee would say that ♡",
@@ -224,6 +225,7 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [wishesVersion, setWishesVersion] = useState(0);
   const wishes = isOpen ? loadSavedWishes() : [];
+  const stamps = isOpen ? loadSavedPassportStamps() : [];
   void wishesVersion;
 
   const handleClearAll = () => {
@@ -235,6 +237,7 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
     try {
       localStorage.removeItem(LOCK_STORAGE_KEY);
       localStorage.removeItem(WISH_JAR_STORAGE_KEY);
+      localStorage.removeItem(PASSPORT_STORAGE_KEY);
     } catch {
       // Ignore storage error
     }
@@ -247,6 +250,9 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
     ...answers.map((a) => `Q${a.number}: ${a.question}\nA: ${a.answer}`),
     ...(wishes.length
       ? ["\n--- SWEET 17 WISH JAR ---", ...wishes.map((w, i) => `Wish #${i + 1} (${w.at}): ${w.text}`)]
+      : []),
+    ...(stamps.length
+      ? ["\n--- OUR WORLD PASSPORT STAMPS ---", ...stamps.map((s, i) => `Destination #${i + 1} (${s.at}): ${s.place}`)]
       : [])
   ].join("\n\n");
 
@@ -304,10 +310,10 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
             </div>
             <h2 className="answers-modal-title">Sashee&apos;s 17 Answers</h2>
 
-            {answers.length === 0 && wishes.length === 0 ? (
+            {answers.length === 0 && wishes.length === 0 && stamps.length === 0 ? (
               <p className="answers-empty">
-                No answers or wishes recorded on this browser yet. Once Sashee
-                unlocks the 17 questions or drops a wish in the Wish Jar, they
+                No answers, wishes, or passport stamps recorded on this browser yet. Once Sashee
+                unlocks the 17 questions, drops a wish, or stamps a dream place on the globe, they
                 appear right here.
               </p>
             ) : (
@@ -326,10 +332,16 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
                     <div className="answer-a">“{w.text}”</div>
                   </div>
                 ))}
+                {stamps.map((s, idx) => (
+                  <div className="answer-item" key={s.id || idx}>
+                    <div className="answer-q">✈ Passport Stamp #{idx + 1} · {s.at}</div>
+                    <div className="answer-a">“{s.place}”</div>
+                  </div>
+                ))}
               </div>
             )}
 
-            {(answers.length > 0 || wishes.length > 0) && (
+            {(answers.length > 0 || wishes.length > 0 || stamps.length > 0) && (
               <div className="answers-actions">
                 <button
                   type="button"

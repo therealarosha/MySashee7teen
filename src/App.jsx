@@ -49,6 +49,7 @@ import { isBeforeMidnightUnlock, MidnightGate } from "./components/MidnightGate.
 import { TreasuresModal } from "./components/TreasuresModal.jsx";
 import { RubberOverscroll } from "./components/RubberOverscroll.jsx";
 import { BottomDock } from "./components/BottomDock.jsx";
+import { MagneticDotField } from "./components/MagneticDotField.jsx";
 import {
   JUMP_SWITCH_MS,
   JUMP_TOTAL_MS,
@@ -663,6 +664,8 @@ export default function App() {
 
         {!isLoading && !isMidnightSealed && !isLocked && (
           <>
+            <MagneticDotField />
+
             <UniverseTransition jumpState={jumpState} />
 
             <AmbientPhotoFlow photos={BACKGROUND_FLOW_PHOTOS} />

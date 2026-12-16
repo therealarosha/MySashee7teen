@@ -108,6 +108,7 @@ const UNIVERSE_TIPS = [
 
 const TREASURE_MAP = [
   { name: "Time Together", what: "A live counter ticking every single second since our story began." },
+  { name: "Our World (3D Globe)", what: "Spin our two-tone 3D globe from Sri Lanka to Russia & future dream places — and stamp any city you want Arosha to take you to someday ♡" },
   { name: "Jan 1, 2010 Sky", what: "The exact stars over Colombo the night my favorite star was born." },
   { name: "Constellation", what: "Click all 10 stars to connect our memories into a glowing heart." },
   { name: "Us Quiz", what: "10 playful questions about us, our songs, and our memories." },
