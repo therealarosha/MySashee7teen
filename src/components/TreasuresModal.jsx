@@ -688,10 +688,11 @@ function WishJarTab({ webhookUrl }) {
       }
     }
 
+    // Doherty Threshold (< 400ms perceived confirmation)
     setTimeout(() => {
       setWishStatus("done");
-      setTimeout(() => setWishStatus("idle"), 1400);
-    }, 650);
+      setTimeout(() => setWishStatus("idle"), 1300);
+    }, 360);
   };
 
   return (

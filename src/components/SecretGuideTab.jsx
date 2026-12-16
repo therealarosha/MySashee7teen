@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { RubberOverscroll } from "./RubberOverscroll.jsx";
+import { MaskReveal } from "./MotionPrimitives.jsx";
 
 const GUIDE_CHAPTERS = [
   { id: "love", label: "How Love Was Poured", icon: Heart },
@@ -141,9 +142,11 @@ const listItem = {
 
 export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
   const [chapter, setChapter] = useState("love");
+  const [expandedRow, setExpandedRow] = useState(null);
   const scrollWrapRef = useRef(null);
 
   useEffect(() => {
+    setExpandedRow(null);
     if (scrollWrapRef.current) {
       scrollWrapRef.current.scrollTop = 0;
     }
@@ -213,12 +216,7 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
 
   return (
     <div className="treasure-pane guide-unlocked-pane">
-      <motion.div
-        className="guide-banner"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-      >
+      <MaskReveal className="guide-banner">
         <div className="guide-banner-badge">
           <Unlock size={12} />
           <span>seal broken · complete field guide unlocked</span>
@@ -226,7 +224,7 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
         <h3 className="treasure-heading-sm">
           Every Secret &amp; Every Bit of Love Poured Into MySashee7teen ♡
         </h3>
-      </motion.div>
+      </MaskReveal>
 
       <div className="guide-chapter-tabs" role="tablist" aria-label="Secret guide chapters">
         {GUIDE_CHAPTERS.map((ch) => {
@@ -334,23 +332,42 @@ export function SecretGuideTab({ isUnlocked, onJumpToPuzzle }) {
               2. Hidden clickable treasures across the site:
             </div>
             <motion.div
-              className="guide-list"
+              className="guide-list focus-staged-grid"
               variants={listContainer}
               initial="hidden"
               animate="show"
             >
-              {CLICK_SECRETS.map((item) => (
-                <motion.div
-                  key={item.where}
-                  className="guide-list-row"
-                  variants={listItem}
-                  whileHover={{ x: 3 }}
-                  transition={SPRING_SNAPPY}
-                >
-                  <span className="guide-row-tag">{item.where}</span>
-                  <span className="guide-row-text">{item.hint}</span>
-                </motion.div>
-              ))}
+              {CLICK_SECRETS.map((item) => {
+                const isExp = expandedRow === item.where;
+                return (
+                  <motion.div
+                    key={item.where}
+                    layout
+                    className={`guide-list-row is-clickable ${isExp ? "is-expanded" : ""}`}
+                    variants={listItem}
+                    whileHover={{ x: 3 }}
+                    transition={SPRING_SNAPPY}
+                    onClick={() => setExpandedRow(isExp ? null : item.where)}
+                  >
+                    <motion.span layout="position" className="guide-row-tag">
+                      {item.where} {isExp ? "♡" : "· tap to expand"}
+                    </motion.span>
+                    <motion.span layout="position" className="guide-row-text">
+                      {item.hint}
+                    </motion.span>
+                    {isExp && (
+                      <motion.span
+                        className="guide-expanded-tip"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18 }}
+                      >
+                        Keep exploring — every hidden secret you find lights up your secret counter toast ✨
+                      </motion.span>
+                    )}
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </motion.div>
         )}

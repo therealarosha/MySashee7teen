@@ -701,7 +701,16 @@ export default function App() {
               }}
             />
 
-            <RubberOverscroll as="main" className="main-stage" aria-live="polite">
+            <RubberOverscroll
+              as="main"
+              enableHorizontal
+              className={`main-stage ${
+                isTreasuresOpen || isPoemBookOpen || isSummaryOpen || isAnswersVaultOpen || Boolean(enlargedPhoto)
+                  ? "is-stage-receded"
+                  : ""
+              }`}
+              aria-live="polite"
+            >
               <AnimatePresence mode="wait">
                 <motion.section
                   key={currentIndex}

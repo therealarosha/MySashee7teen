@@ -1,7 +1,7 @@
 import { BookOpen, Music, Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { POEM_STATS } from "../data/poems.js";
-import { MagneticButton } from "./MotionPrimitives.jsx";
+import { BlurCrossfadeIcon, MagneticButton } from "./MotionPrimitives.jsx";
 
 export function TopBar({
   total,
@@ -107,7 +107,7 @@ export function TopBar({
           </MagneticButton>
           <button
             type="button"
-            className="quiet-btn"
+            className="quiet-btn is-clickable"
             onClick={(e) => {
               e.stopPropagation();
               onTogglePause();
@@ -115,19 +115,23 @@ export function TopBar({
             aria-label={isPaused ? "Auto-play pages" : "Pause auto-play"}
             title={isPaused ? "Auto-play" : "Pause"}
           >
-            {isPaused ? <Play size={14} /> : <Pause size={14} />}
+            <BlurCrossfadeIcon iconKey={isPaused ? "play" : "pause"}>
+              {isPaused ? <Play size={14} /> : <Pause size={14} />}
+            </BlurCrossfadeIcon>
           </button>
           <button
             type="button"
-            className="quiet-btn"
+            className="quiet-btn is-clickable"
             onClick={(e) => {
               e.stopPropagation();
               onToggleSound();
             }}
-            aria-label={isSoundOn ? "Mute chime" : "Enable gentle chime"}
-            title={isSoundOn ? "Mute chime" : "Gentle chime"}
+            aria-label={isSoundOn ? "Mute music" : "Play music"}
+            title={isSoundOn ? "Mute music" : "Play music"}
           >
-            {isSoundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <BlurCrossfadeIcon iconKey={isSoundOn ? "on" : "off"}>
+              {isSoundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            </BlurCrossfadeIcon>
           </button>
         </div>
       </div>

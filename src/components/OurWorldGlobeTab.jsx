@@ -190,6 +190,7 @@ export function OurWorldGlobeTab({ webhookUrl }) {
   const canvasRef = useRef(null);
   const [customStamps, setCustomStamps] = useState(() => loadSavedPassportStamps());
   const [selectedId, setSelectedId] = useState("colombo");
+  const [filterKind, setFilterKind] = useState("all"); // Hick's Law filter: all | memory | dream
   const [dreamInput, setDreamInput] = useState("");
   const [stampStatus, setStampStatus] = useState("idle");
 
@@ -208,6 +209,12 @@ export function OurWorldGlobeTab({ webhookUrl }) {
     ],
     [customStamps]
   );
+
+  const visiblePlaces = useMemo(() => {
+    if (filterKind === "memory") return allPlaces.filter((p) => p.kind === "memory");
+    if (filterKind === "dream") return allPlaces.filter((p) => p.kind !== "memory");
+    return allPlaces;
+  }, [allPlaces, filterKind]);
 
   const activePlace = useMemo(
     () => allPlaces.find((p) => p.id === selectedId) || allPlaces[0],
@@ -502,12 +509,14 @@ export function OurWorldGlobeTab({ webhookUrl }) {
       }
     }
 
+    // Doherty Threshold (< 400ms perceived confirmation)
     setTimeout(() => {
       setStampStatus("done");
       confetti({ particleCount: 45, spread: 65, origin: { y: 0.6 } });
+      setFilterKind("all");
       focusPlace({ id: `stamp-${entry.id}`, lat: entry.lat, lng: entry.lng });
-      setTimeout(() => setStampStatus("idle"), 1500);
-    }, 650);
+      setTimeout(() => setStampStatus("idle"), 1350);
+    }, 360);
   };
 
   return (
@@ -531,9 +540,34 @@ export function OurWorldGlobeTab({ webhookUrl }) {
           aria-label="Interactive 3D two-tone globe of our memories and future dreams"
         />
 
+        {/* Hick's Law quick filter: reduces choice clutter */}
+        <div className="globe-filter-row" role="tablist" aria-label="Filter destinations">
+          {[
+            { id: "all", label: "All" },
+            { id: "memory", label: "Memories" },
+            { id: "dream", label: "Someday" }
+          ].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`globe-filter-btn is-clickable ${filterKind === f.id ? "active" : ""}`}
+              onClick={() => setFilterKind(f.id)}
+            >
+              {filterKind === f.id && (
+                <motion.span
+                  layoutId="globeFilterGlide"
+                  className="globe-pin-pill-bg"
+                  transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                />
+              )}
+              <span className="globe-pin-inner">{f.label}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Quick Destination Pills with Spring Tab Pill Glide */}
         <div className="globe-pins-row" role="tablist" aria-label="Pinned destinations">
-          {allPlaces.map((pl) => {
+          {visiblePlaces.map((pl) => {
             const isActive = activePlace?.id === pl.id;
             return (
               <button
@@ -559,17 +593,18 @@ export function OurWorldGlobeTab({ webhookUrl }) {
         </div>
       </div>
 
-      {/* Right: Velocity-Tilt Memory Card + Bucket-List Passport Stamp */}
+      {/* Right: Expand-the-Same-Element (layout) Velocity-Tilt Memory Card + Bucket-List Passport */}
       <div className="globe-side">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePlace.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-          >
-            <VelocityTilt maxTilt={4.5} className="globe-detail-card">
+        <motion.div layout transition={{ type: "spring", stiffness: 360, damping: 30 }}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePlace.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <VelocityTilt maxTilt={4.5} className="globe-detail-card">
               <div className="globe-card-top">
                 <span className="globe-card-tag">
                   {activePlace.kind === "memory" ? <HeartSvg size={10} /> : <Plane size={11} />}
@@ -586,11 +621,12 @@ export function OurWorldGlobeTab({ webhookUrl }) {
                 </div>
               )}
 
-              <h3 className="globe-card-title">{activePlace.name}</h3>
-              <p className="globe-card-note">“{activePlace.note}”</p>
-            </VelocityTilt>
-          </motion.div>
-        </AnimatePresence>
+                <h3 className="globe-card-title">{activePlace.name}</h3>
+                <p className="globe-card-note">“{activePlace.note}”</p>
+              </VelocityTilt>
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
 
         {/* Bucket-List Passport Stamp Form (Saves to Arosha's Vault!) */}
         <form className="passport-form" onSubmit={handleStampDestination}>

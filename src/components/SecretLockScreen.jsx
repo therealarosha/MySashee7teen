@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Copy, Download, Lock, Music, Trash2, Unlock, Volume2, VolumeX, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
+import { BlurCrossfadeIcon } from "./MotionPrimitives.jsx";
 import { loadSavedWishes, WISH_JAR_STORAGE_KEY } from "./TreasuresModal.jsx";
 import { loadSavedPassportStamps, PASSPORT_STORAGE_KEY } from "./OurWorldGlobeTab.jsx";
 
@@ -345,10 +346,12 @@ export function AnswersViewerModal({ isOpen, answers, onClose, onCleared }) {
               <div className="answers-actions">
                 <button
                   type="button"
-                  className="solid-cta"
+                  className={`solid-cta is-clickable ${copied ? "confirm-pulse-pop" : ""}`}
                   onClick={handleCopy}
                 >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                  <BlurCrossfadeIcon iconKey={copied ? "check" : "copy"}>
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                  </BlurCrossfadeIcon>
                   <span>{copied ? "copied!" : "copy all"}</span>
                 </button>
                 <button

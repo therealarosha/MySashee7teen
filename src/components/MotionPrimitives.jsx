@@ -1,12 +1,13 @@
 import { useRef } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { Check } from "lucide-react";
 
-const MAGNET_SPRING = { stiffness: 320, damping: 20, mass: 0.42 };
-const TILT_SPRING = { stiffness: 260, damping: 24, mass: 0.5 };
+const MAGNET_SPRING = { stiffness: 340, damping: 22, mass: 0.4 };
+const TILT_SPRING = { stiffness: 280, damping: 24, mass: 0.48 };
 
 /**
  * Magnetic Button — subtly pulls toward the cursor on hover and springs back on leave.
+ * Built with Fitts's Law & Doherty Threshold (< 180ms tactile response).
  */
 export function MagneticButton({
   strength = 0.24,
@@ -43,7 +44,7 @@ export function MagneticButton({
       className={className}
       disabled={disabled}
       style={{ x, y }}
-      whileTap={disabled ? undefined : { scale: 0.96 }}
+      whileTap={disabled ? undefined : { scale: 0.955 }}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       onClick={onClick}
@@ -55,7 +56,45 @@ export function MagneticButton({
 }
 
 /**
- * Velocity Tilt Wrapper — subtle, spring-damped 3D tilt responding to pointer position & movement velocity.
+ * Crossfade Icons with a Blur — silky 160ms blur-scale swap whenever an icon changes state.
+ */
+export function BlurCrossfadeIcon({ iconKey, children, className = "" }) {
+  return (
+    <span className={`blur-icon-slot ${className}`}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={iconKey}
+          className="blur-icon-inner"
+          initial={{ opacity: 0, scale: 0.72, filter: "blur(4px)" }}
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, scale: 0.72, filter: "blur(4px)" }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+        >
+          {children}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/**
+ * Reveal with Mask — editorial clip-path veil reveal (< 380ms Doherty-friendly).
+ */
+export function MaskReveal({ delay = 0, className = "", children }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ clipPath: "inset(0 0 100% 0)", opacity: 0.15, y: 10 }}
+      animate={{ clipPath: "inset(0 0 0% 0)", opacity: 1, y: 0 }}
+      transition={{ duration: 0.38, delay, ease: [0.23, 1, 0.32, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Velocity Tilt Wrapper — subtle, spring-damped 3D tilt responding to pointer position & velocity.
  */
 export function VelocityTilt({
   maxTilt = 5.5,
@@ -114,8 +153,8 @@ export function VelocityTilt({
 }
 
 /**
- * Button-to-Progress Loading Morph — transitions cleanly:
- * idle -> loading (animated progress bar fill) -> done (check confirmation) -> idle
+ * Button-to-Progress Loading Morph + Pulse to Confirm:
+ * idle -> loading (< 380ms Doherty progress fill) -> done (pulse-to-confirm ripple + check) -> idle
  */
 export function MorphActionButton({
   status = "idle", // "idle" | "loading" | "done"
@@ -134,7 +173,7 @@ export function MorphActionButton({
   return (
     <MagneticButton
       type={type}
-      className={`${className} morph-action-btn ${isBusy ? "is-loading" : ""} ${isDone ? "is-done" : ""}`}
+      className={`${className} morph-action-btn ${isBusy ? "is-loading" : ""} ${isDone ? "is-done confirm-pulse-pop" : ""}`}
       disabled={disabled || isBusy}
       onClick={onClick}
     >
@@ -143,7 +182,16 @@ export function MorphActionButton({
           className="morph-progress-fill"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
-          transition={{ duration: 0.72, ease: [0.23, 1, 0.32, 1] }}
+          transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+        />
+      )}
+      {isDone && (
+        <motion.span
+          className="confirm-ripple-ring"
+          initial={{ scale: 0.85, opacity: 0.7 }}
+          animate={{ scale: 1.5, opacity: 0 }}
+          transition={{ duration: 0.48, ease: [0.23, 1, 0.32, 1] }}
+          aria-hidden="true"
         />
       )}
       <span className="morph-btn-content">
@@ -152,10 +200,10 @@ export function MorphActionButton({
             <motion.span
               key="loading"
               className="morph-btn-row"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16 }}
+              initial={{ opacity: 0, filter: "blur(3px)", y: 5 }}
+              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+              exit={{ opacity: 0, filter: "blur(3px)", y: -5 }}
+              transition={{ duration: 0.14 }}
             >
               <span className="morph-spinner" aria-hidden="true" />
               <span>{loadingLabel}</span>
@@ -164,10 +212,10 @@ export function MorphActionButton({
             <motion.span
               key="done"
               className="morph-btn-row"
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ type: "spring", stiffness: 460, damping: 26 }}
+              initial={{ opacity: 0, scale: 0.8, filter: "blur(3px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ type: "spring", stiffness: 480, damping: 24 }}
             >
               <Check size={14} />
               <span>{doneLabel}</span>
@@ -176,10 +224,10 @@ export function MorphActionButton({
             <motion.span
               key="idle"
               className="morph-btn-row"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16 }}
+              initial={{ opacity: 0, filter: "blur(3px)", y: 5 }}
+              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+              exit={{ opacity: 0, filter: "blur(3px)", y: -5 }}
+              transition={{ duration: 0.14 }}
             >
               {icon}
               <span>{idleLabel}</span>

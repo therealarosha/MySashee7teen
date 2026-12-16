@@ -14,7 +14,7 @@ import {
   X
 } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
-import { MagneticButton } from "./MotionPrimitives.jsx";
+import { BlurCrossfadeIcon, MagneticButton } from "./MotionPrimitives.jsx";
 
 const SPRING_SNAPPY = { type: "spring", stiffness: 420, damping: 30 };
 
@@ -149,7 +149,9 @@ export function BottomDock({
                     onClick={onToggleSound}
                     aria-label={isSoundOn ? "Mute music" : "Unmute music"}
                   >
-                    <VolumeIcon size={14} />
+                    <BlurCrossfadeIcon iconKey={!isSoundOn || volume <= 0.01 ? "mute" : volume < 0.5 ? "low" : "high"}>
+                      <VolumeIcon size={14} />
+                    </BlurCrossfadeIcon>
                   </button>
                   <input
                     type="range"
@@ -258,7 +260,9 @@ export function BottomDock({
             aria-label={isSoundOn ? "Pause music" : "Play music"}
             title={isSoundOn ? "Pause music" : "Play music"}
           >
-            {isSoundOn ? <Pause size={13} /> : <Play size={13} />}
+            <BlurCrossfadeIcon iconKey={isSoundOn ? "pause" : "play"}>
+              {isSoundOn ? <Pause size={13} /> : <Play size={13} />}
+            </BlurCrossfadeIcon>
           </button>
           <button
             type="button"
