@@ -6083,3 +6083,103 @@ body,
 .envelopes-grid:has(.envelope-card:hover) .envelope-card:not(:hover) {
   opacity: 0.7;
 }
+
+
+/* -----------------------------------------------------------
+   Real Curling FlipHTML-Style Poetry Book (react-pageflip)
+----------------------------------------------------------- */
+.flipbook-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(940px, 94vw);
+  min-height: 555px;
+  padding: 6px 0;
+}
+
+.sashee-flipbook {
+  margin: 0 auto;
+  filter: drop-shadow(0 28px 56px rgba(0, 0, 0, 0.42));
+}
+
+.flip-page-sheet {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+}
+
+.flip-page-sheet.flip-side-left {
+  box-shadow: inset -18px 0 28px -18px rgba(0, 0, 0, 0.24);
+  border-radius: 8px 0 0 8px;
+}
+
+.flip-page-sheet.flip-side-right {
+  box-shadow: inset 18px 0 28px -18px rgba(0, 0, 0, 0.24);
+  border-radius: 0 8px 8px 0;
+}
+
+.flip-page-sheet.is-hard-cover {
+  background: var(--ink);
+  color: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+
+.flip-hard-inner {
+  --ink: var(--bg);
+  --muted: var(--bg);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  margin: 12px;
+  height: calc(100% - 24px);
+  opacity: 0.96;
+}
+
+.flip-hard-inner .book-cover-heading,
+.flip-hard-inner .book-cover-handwritten,
+.flip-hard-inner .book-page-top,
+.flip-hard-inner .book-page-bottom,
+.flip-hard-inner .book-cover-stats {
+  color: inherit;
+}
+
+.flip-drag-hint {
+  margin-top: 14px;
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px dashed currentColor;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.flip-page-sheet .book-page-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 20px;
+}
+
+.flip-page-sheet .book-poem-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  cursor: auto;
+}
+
+@media (max-width: 768px) {
+  .flipbook-stage {
+    min-height: 430px;
+    width: 96vw;
+  }
+  .flip-page-sheet .book-page-inner {
+    padding: 16px 18px 14px;
+  }
+}
