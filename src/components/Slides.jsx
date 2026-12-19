@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Award, BookOpen, ChevronLeft, ChevronRight, Mail, Mic, RotateCcw, Sparkles, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { PhotoFrame } from "./PhotoFrame.jsx";
+import { MagneticButton, MaskReveal } from "./MotionPrimitives.jsx";
 import { POEM_STATS, POEMS } from "../data/poems.js";
 import { getUniqueReason } from "../data/loveReasons.js";
 import { SONGS } from "../data/songs.js";
@@ -201,16 +202,17 @@ export function CoverSlide({ data, onStart, onEasterEgg }) {
           <HeartSvg size={11} />
           <span>{c.kicker}</span>
         </motion.div>
-        <motion.h1
-          className="display-title display-hero"
-          {...softRise(0.14)}
-          onClick={(e) => {
-            e.stopPropagation();
-            onEasterEgg?.("cover-title", "Happy 17th Birthday, Babygirl — forever yours, Arosha ♡");
-          }}
-        >
-          {c.title}
-        </motion.h1>
+        <MaskReveal delay={0.1}>
+          <h1
+            className="display-title display-hero is-clickable"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEasterEgg?.("cover-title", "Happy 17th Birthday, Babygirl — forever yours, Arosha ♡");
+            }}
+          >
+            {c.title}
+          </h1>
+        </MaskReveal>
         <motion.p className="handwritten-lead" {...softRise(0.24)}>
           {c.handwritten}
         </motion.p>
@@ -218,12 +220,9 @@ export function CoverSlide({ data, onStart, onEasterEgg }) {
         <motion.p className="body-note" {...softRise(0.36)}>
           {c.note}
         </motion.p>
-        <motion.button
+        <MagneticButton
           type="button"
-          className="outline-cta"
-          {...softRise(0.46)}
-          whileHover={{ x: 4 }}
-          whileTap={{ scale: 0.98 }}
+          className="outline-cta is-clickable"
           onClick={(e) => {
             e.stopPropagation();
             onStart();
@@ -231,7 +230,7 @@ export function CoverSlide({ data, onStart, onEasterEgg }) {
         >
           <span>{c.cta}</span>
           <ArrowRight size={16} />
-        </motion.button>
+        </MagneticButton>
       </div>
 
       <div className="spread-visual visual-cover">

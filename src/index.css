@@ -6076,3 +6076,10 @@ body,
 .globe-filter-btn.active {
   color: var(--bg);
 }
+
+
+/* Stage-to-Focus extended to Vouchers & Envelopes grids */
+.vouchers-grid:has(.voucher-card:hover) .voucher-card:not(:hover),
+.envelopes-grid:has(.envelope-card:hover) .envelope-card:not(:hover) {
+  opacity: 0.7;
+}

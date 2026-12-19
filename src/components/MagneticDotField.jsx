@@ -23,9 +23,9 @@ export function MagneticDotField() {
     let rafId = 0;
 
     const pointer = { x: -9999, y: -9999, active: false };
-    const SPACING = 44;
-    const RADIUS = 125;
-    const MAX_PUSH = 20;
+    const SPACING = 42;
+    const RADIUS = 148;
+    const MAX_PUSH = 26;
 
     const buildGrid = () => {
       width = window.innerWidth;
@@ -106,8 +106,8 @@ export function MagneticDotField() {
         d.x += d.vx;
         d.y += d.vy;
 
-        const r = 1.15 + boost * 1.35;
-        ctx.globalAlpha = 0.11 + boost * 0.32;
+        const r = 1.2 + boost * 1.65;
+        ctx.globalAlpha = 0.14 + boost * 0.42;
         ctx.beginPath();
         ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
         ctx.fill();

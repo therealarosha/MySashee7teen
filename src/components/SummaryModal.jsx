@@ -1,10 +1,16 @@
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, X } from "lucide-react";
 import { HeartSvg } from "./HeartAtmosphere.jsx";
 import { POEM_STATS } from "../data/poems.js";
+import { MorphActionButton, VelocityTilt } from "./MotionPrimitives.jsx";
 
 export function SummaryModal({ isOpen, data, onClose }) {
+  const [dlStatus, setDlStatus] = useState("idle");
+
   const handleDownloadPng = () => {
+    if (dlStatus === "loading") return;
+    setDlStatus("loading");
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
@@ -75,6 +81,11 @@ export function SummaryModal({ isOpen, data, onClose }) {
     link.download = "sashee-sweet-17-keepsake.png";
     link.href = canvas.toDataURL("image/png");
     link.click();
+
+    setTimeout(() => {
+      setDlStatus("done");
+      setTimeout(() => setDlStatus("idle"), 1400);
+    }, 340);
   };
   return (
     <AnimatePresence>
@@ -86,14 +97,16 @@ export function SummaryModal({ isOpen, data, onClose }) {
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
-          <motion.div
-            className="keepsake-modal"
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <VelocityTilt maxTilt={4}>
+            <motion.div
+              className="keepsake-modal"
+              style={{ transformOrigin: "bottom center" }}
+              initial={{ opacity: 0, y: 22, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
               type="button"
               className="modal-close-btn"
@@ -138,21 +151,23 @@ export function SummaryModal({ isOpen, data, onClose }) {
             </div>
 
             <div style={{ marginTop: 22 }}>
-              <button
+              <MorphActionButton
                 type="button"
+                status={dlStatus}
+                idleLabel="download keepsake png"
+                loadingLabel="crafting png…"
+                doneLabel="saved ♡"
+                icon={<Download size={14} />}
                 className="solid-cta"
-                style={{ marginTop: 0 }}
                 onClick={handleDownloadPng}
-              >
-                <Download size={14} />
-                <span>download keepsake png</span>
-              </button>
+              />
             </div>
 
             <p className="modal-footnote">
               save or print this little card whenever you want a reminder ♡
             </p>
-          </motion.div>
+            </motion.div>
+          </VelocityTilt>
         </motion.div>
       )}
     </AnimatePresence>
